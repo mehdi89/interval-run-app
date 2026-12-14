@@ -1,0 +1,139 @@
+package com.mehdi89.intervalrun
+
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import org.junit.Assert.*
+import org.junit.Test
+
+class RunDisplayTest {
+    private val km = Units(false)
+    private val mi = Units(true)
+    private val hard = Step(Stage.HARD, seconds = 60)
+    private val easy = Step(Stage.EASY, seconds = 30)
+    private val workout = Workout("repeat", "Repeat", listOf(hard, easy, hard))
+    private val splits = listOf(
+        Split(hard, 60.0, 300.0, true),
+        Split(easy, 30.0, 50.0, true),
+        Split(hard, 60.0, 100.0, true)
+    )
+    private val run = Run("a", workout, 1_000L, splits)
+
+    @Test fun completedPaceUsesSummedTimeOverSummedMeters() {
+        val efforts = splits.filter { it.step.stage == Stage.HARD }
+        assertEquals(300.0, weightedPace(efforts)!!, 0.001)
+        assertEquals(600.0, weightedPace(listOf(splits[1]))!!, 0.001)
+        assertEquals(300.0, weightedPace(efforts + Split(hard, 20.0, 2.0, false))!!, 0.001)
+        assertNull(weightedPace(efforts + Split(hard, 60.0, 0.0, true)))
+        assertNull(weightedPace(listOf(Split(hard, 20.0, 2.0, false))))
+        assertNull(measuredPace(Double.NaN, 200.0))
+        assertNull(measuredPace(15.0, 0.0))
+    }
+
+    @Test fun paceProgressRejectsDifferentPlansSkipsAndIncompleteEfforts() {
+        val faster = run.copy(id = "b", started = 2000L, splits = splits.map { it.copy(meters = it.meters * 1.2) })
+        val altered = listOf(
+            run.copy(workout = workout.copy(id = "other")),
+            run.copy(workout = workout.copy(open = true)),
+            run.copy(workout = workout.copy(steps = listOf(hard.copy(targetPace = 260), easy, hard))),
+            run.copy(splits = splits.dropLast(1)),
+            run.copy(splits = splits.map { it.copy(completed = false) }),
+            run.copy(splits = splits.map { it.copy(meters = 0.0) })
+        )
+        val result = progress(workout, altered + faster + run)
+        assertEquals(listOf(run, faster), result.map { it.run })
+        assertEquals("50 sec/km faster · 2 runs", progressSummary(result, km))
+        assertEquals("81 sec/mi faster · 2 runs", progressSummary(result, mi))
+        assertEquals("Baseline · 5:00/km", progressSummary(result.take(1), km))
+        assertNull(progressSummary(emptyList(), km))
+        assertEquals("50 sec/km slower", km.change(250.0, 300.0))
+        assertEquals("Same pace", km.change(300.15, 300.3))
+    }
+
+    @Test fun workoutsWithoutHardIntervalsUseOverallPace() {
+        val walking = Workout("walk", "Walk", listOf(easy))
+        val record = run.copy(workout = walking, splits = listOf(splits[1]))
+        assertEquals(600.0, progress(walking, listOf(record)).single().pace, 0.001)
+        assertTrue(record.finishedAsPlanned)
+    }
+
+    @Test fun previousPaceUsesOnlyMatchingMeasuredCompletedRepeats() {
+        assertEquals(600.0, previousPace(hard, splits)!!, 0.001)
+        assertEquals(200.0, previousPace(hard, splits.dropLast(1) + splits.last().copy(completed = false))!!, 0.001)
+        assertNull(previousPace(hard.copy(seconds = 120), splits))
+        assertNull(previousPace(hard.copy(targetPace = 265), splits))
+        assertNull(previousPace(hard, splits + Split(hard, 60.0, 1.0, true)))
+        assertNull(previousPace(Step(Stage.HARD), listOf(Split(Step(Stage.HARD), 60.0, 200.0, true))))
+    }
+
+    @Test fun calendarWindowsIncludeFirstLocalMidnightAndExcludeFutureRuns() {
+        val zone = ZoneId.of("America/New_York")
+        val today = LocalDate.parse("2026-03-10")
+        val first = today.minusDays(6).atStartOfDay(zone).toInstant().toEpochMilli()
+        val now = Instant.parse("2026-03-10T18:00:00Z")
+        val data = overview(listOf(
+            run.copy(started = first - 1),
+            run.copy(started = first),
+            run.copy(started = now.toEpochMilli(), splits = listOf(Split(easy, 100.0, 0.0, true))),
+            run.copy(started = now.toEpochMilli() + 1)
+        ), Period.DAYS, now, zone)
+        assertEquals(2, data.count)
+        assertEquals(1, data.unmeasured)
+        assertEquals(450.0, data.meters, 0.001)
+        assertEquals(250.0, data.seconds, 0.001)
+        assertEquals(150.0 * 1000 / 450, data.pace!!, 0.001)
+        assertEquals(1, data.buckets.first().count)
+        assertEquals(1, data.buckets.last().count)
+        assertEquals(today.minusDays(27), Period.WEEKS.starts(today).first())
+        assertEquals(today.minusDays(6), Period.WEEKS.starts(today).last())
+        assertEquals(LocalDate.parse("2025-04-01"), Period.MONTHS.starts(today).first())
+        assertEquals(LocalDate.parse("2026-03-01"), Period.MONTHS.starts(today).last())
+        assertNull(overview(emptyList(), Period.MONTHS, now, zone).pace)
+    }
+
+    @Test fun goalUsesLongestSingleRunIndependentlyOfTheViewingWindow() {
+        val longer = run.copy(splits = splits.map { it.copy(meters = it.meters * 2) })
+        val goal = distanceGoal(1000, listOf(run, longer))!!
+        assertEquals(900.0, goal.longest, 0.001)
+        assertEquals(0.9f, goal.fraction, 0.001f)
+        assertFalse(goal.reached)
+        assertTrue(distanceGoal(900, listOf(longer))!!.reached)
+        assertEquals(1f, distanceGoal(400, listOf(longer))!!.fraction, 0f)
+        assertEquals(0f, distanceGoal(1000, emptyList())!!.fraction, 0f)
+        assertNull(distanceGoal(0, listOf(longer)))
+    }
+
+    @Test fun timeDistanceAndPaceRespectStoredMetricValues() {
+        assertEquals("0:05", clock(5))
+        assertEquals("0:51", elapsedClock(51.49))
+        assertEquals("0:52", elapsedClock(51.71))
+        assertEquals("1:00", elapsedClock(59.5))
+        assertEquals("1:01:01", clock(3661))
+        assertEquals("400 m", km.target(400))
+        assertEquals("1 km", km.target(1000))
+        assertEquals("1.25 km", km.target(1250))
+        assertEquals("1 mi", mi.target(1609))
+        assertEquals("8:03", mi.pace(300.0))
+        assertEquals("—", km.pace(null))
+        assertEquals("—", km.distance(0.0))
+        assertEquals("Manual", mi.trigger(Step(Stage.WALK)))
+        for (meters in listOf(1, 100, 200, 400, 800, 1000, 2000, 3000, 5000, 10_000, 1_000_000)) {
+            for (unit in listOf(km, mi)) assertEquals(meters, parseDistance(distanceInput(meters, unit), unit))
+        }
+        assertEquals(1500, parseDistance("1,5", km))
+        assertEquals(0, parseDistance("NaN", mi))
+        assertEquals(0, parseDistance("-2", km))
+    }
+
+    @Test fun editingRepeatsNeverInventsFinalRecovery() {
+        builtIns.forEach { workout ->
+            val block = repeatingBlock(workout.steps)
+            val expanded = List(workout.steps.size) { block[it % block.size] }
+            assertEquals(workout.steps, expanded)
+        }
+        assertEquals(listOf(hard, easy), repeatingBlock(listOf(hard, easy, hard, easy)))
+        assertEquals(workout.steps, repeatingBlock(workout.steps))
+        assertEquals("4 rounds · 25 min", km.summary(builtIns[0]))
+        assertEquals("5 rounds · 5 km + 4 min", km.summary(builtIns[3]))
+    }
+}

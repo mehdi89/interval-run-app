@@ -1,0 +1,20 @@
+{
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "images": [
+    {
+      "filename": "Run.png",
+      "size": "1024x1024",
+      "idiom": "universal",
+      "platform": "ios"
+    },
+    {
+      "filename": "Run.png",
+      "size": "1024x1024",
+      "idiom": "universal",
+      "platform": "watchos"
+    }
+  ]
+}

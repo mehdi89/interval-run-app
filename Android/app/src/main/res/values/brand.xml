@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Interval Run</string>
+    <color name="lime">#CBFA4E</color>
+    <style name="Theme.IntervalRun" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/lime</item>
+        <item name="android:windowBackground">#080A09</item>
+        <item name="android:statusBarColor">#080A09</item>
+        <item name="android:navigationBarColor">#080A09</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

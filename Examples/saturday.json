@@ -1,0 +1,25 @@
+{
+  "schema": "interval-run.training/v1",
+  "kind": "plan",
+  "title": "Saturday strides",
+  "audience": "Club runners",
+  "equipment": "Timer",
+  "workouts": [{
+    "id": "strides",
+    "name": "Easy strides",
+    "warmupSec": 300,
+    "cooldownSec": 300,
+    "blocks": [{
+      "repeat": 4,
+      "finalRecovery": true,
+      "steps": [
+        {"stage": "hard", "seconds": 30},
+        {"stage": "easy", "seconds": 90}
+      ]
+    }]
+  }],
+  "schedule": [
+    {"week": 1, "day": 6, "workout": "strides"},
+    {"week": 2, "day": 6, "workout": "strides"}
+  ]
+}

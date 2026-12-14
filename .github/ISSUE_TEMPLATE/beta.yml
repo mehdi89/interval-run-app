@@ -1,0 +1,34 @@
+name: Beta feedback
+description: Report a reproducible issue or share feedback from a run.
+title: "[Beta] "
+body:
+  - type: markdown
+    attributes:
+      value: "Issues are public. Leave out personal data, routes, backups, health records and credentials."
+  - type: input
+    id: device
+    attributes:
+      label: Phone or watch model and OS version
+      placeholder: Pixel 8, Android 15
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Interval Run version or commit
+      placeholder: 0.1.0-beta.1
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you try?
+      description: Include the preset, steps and whether GPS or screen lock was involved.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened instead?
+    validations:
+      required: true
