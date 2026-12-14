@@ -87,6 +87,8 @@ internal data class Library(
         id.length == 36 && UUID.fromString(id).toString().equals(id, ignoreCase = true)
 }
 
+internal data class LibraryRecovery(val library: RunState, val engine: Engine?, val readOnly: Boolean)
+
 /** Accessed by a single IO executor. Each replacement is durable before the previous file is retired. */
 @OptIn(ExperimentalSerializationApi::class)
 internal class LibraryStore(directory: File) {
@@ -96,6 +98,13 @@ internal class LibraryStore(directory: File) {
     fun load(): RunState = if (library.exists()) {
         library.inputStream().buffered().use { Json.decodeFromStream<Library>(it) }.validated().restore()
     } else RunState()
+
+    // A live session needs writable storage. Preserve both files on any read failure.
+    fun recover(now: Long): LibraryRecovery {
+        val state = runCatching { load() }.getOrElse { return LibraryRecovery(RunState(), null, true) }
+        val active = runCatching { loadCheckpoint(state)?.let { Engine(it, now) } }
+        return LibraryRecovery(state, active.getOrNull(), active.isFailure)
+    }
 
     fun loadCheckpoint(state: RunState): Checkpoint? {
         if (!checkpoint.exists()) return null

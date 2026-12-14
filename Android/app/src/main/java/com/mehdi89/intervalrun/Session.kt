@@ -44,15 +44,11 @@ internal class Session(
     init {
         val source = store
         if (source != null) io.execute {
-            val library = runCatching { source.load() }
-            val restored = library.getOrDefault(RunState())
-            val checkpoint = runCatching {
-                source.loadCheckpoint(restored)?.let { Engine(it, SystemClock.elapsedRealtime()) }
-            }
+            val recovery = source.recover(SystemClock.elapsedRealtime())
             main.post {
-                storageUnavailable = library.isFailure || checkpoint.isFailure
-                engine = checkpoint.getOrNull()
-                state = restored.copy(
+                storageUnavailable = recovery.readOnly
+                engine = recovery.engine
+                state = recovery.library.copy(
                     live = engine?.live(),
                     notice = when {
                         storageUnavailable -> "Couldn’t open local data. Changes are disabled to protect existing files."

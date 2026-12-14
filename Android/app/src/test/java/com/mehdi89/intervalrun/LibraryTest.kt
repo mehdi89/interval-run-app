@@ -13,6 +13,29 @@ import org.junit.rules.TemporaryFolder
 class LibraryTest {
     @get:Rule val folder = TemporaryFolder()
 
+    @Test fun unreadableLibraryDoesNotTrapRunnerInAnUnusableLiveScreen() {
+        val store = LibraryStore(folder.root)
+        val saved = Engine(builtIns.first(), 100, 0).checkpoint()
+        store.checkpoint(saved)
+        val library = File(folder.root, "library.json")
+        library.writeText("broken")
+        val failed = store.recover(3000)
+        assertTrue(failed.readOnly)
+        assertNull(failed.engine)
+        assertEquals("broken", library.readText())
+        assertEquals(saved, store.loadCheckpoint(RunState()))
+        store.save(RunState(miles = true))
+        val restored = store.recover(4000)
+        assertFalse(restored.readOnly)
+        assertTrue(restored.library.miles)
+        assertTrue(checkNotNull(restored.engine).paused)
+        File(folder.root, "active.json").writeText("broken")
+        val badTimer = store.recover(5000)
+        assertTrue(badTimer.readOnly)
+        assertTrue(badTimer.library.miles)
+        assertNull(badTimer.engine)
+    }
+
     @Test fun timerOnlyChoiceSurvivesRestartEvenIfGpsBecomesAvailable() {
         val store = LibraryStore(folder.root)
         for (enabled in listOf(false, true)) {

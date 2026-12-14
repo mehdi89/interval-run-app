@@ -24,17 +24,25 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
+    private lateinit var session: Session
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.BLACK),
         )
-        val session = activitySession(this)
+        session = activitySession(this)
         val coach = Coach(this, session)
         setContent {
             if (session.ready) IntervalApp(coach)
         }
+    }
+
+    override fun onDestroy() {
+        // Keep an in-flight permission request across rotation, never across a closed activity.
+        if (isFinishing) session.pendingStart = null
+        super.onDestroy()
     }
 }
 
