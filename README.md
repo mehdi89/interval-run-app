@@ -2,7 +2,7 @@
 
 ![Interval Run · Run. Recover. Repeat. A free interval coach for runners.](images/hero.png)
 
-**[Download Android beta](https://github.com/mehdi89/interval-run-app/releases/download/android-v0.1.0-beta.1/Interval-Run-0.1.0-beta.1.apk)** · [How to join](BETA.md) · [Watch the demo](https://github.com/mehdi89/interval-run-app/releases/download/android-v0.1.0-beta.1/facebook.mp4) · [Report a problem](https://github.com/mehdi89/interval-run-app/issues/new?template=beta.yml)
+**[iPhone TestFlight access](BETA.md#iphone-and-apple-watch)** · **[Android beta](BETA.md#android)** · [Watch the demo](https://github.com/mehdi89/interval-run-app/releases/download/android-v0.1.0-beta.1/facebook.mp4) · [Get help](SUPPORT.md)
 
 Interval Run calls out when to run hard and when to recover. Keep an eye on pace as you run, then see whether you held it through your last repeat. Training and reports work offline. Free, open source and no account required.
 
@@ -23,10 +23,10 @@ Screens use sample runs. Your pace appears once enough distance has been measure
 | Platform | Access | What's included |
 |---|---|---|
 | Android phones, 8.0+ | [Public beta APK](BETA.md) | GPS, voice cues, custom intervals, live charts, distance goals, run reports, workout trends and local JSON backup |
-| iPhone, iOS 26+ | Source build or existing private TestFlight invitation | Live charts, detailed reports, adaptive planning, Apple Health, optional Strava export and encrypted backups |
-| Apple Watch, watchOS 11+ | Build with the iPhone project | Standalone workouts, wrist cues and sync to iPhone |
+| iPhone, iOS 26+ | [TestFlight status and instructions](BETA.md#iphone-and-apple-watch) | Live charts, detailed reports, adaptive planning, Apple Health, optional Strava export and encrypted backups |
+| Apple Watch, watchOS 11+ | [Included with iPhone beta](BETA.md#iphone-and-apple-watch) | Standalone workouts, wrist cues and sync to iPhone |
 
-Android beta runs on the phone. Wear OS, Apple Health, Strava, adaptive planning and heart-rate sensors are outside this Android release. There is no public TestFlight link.
+Android beta runs on the phone. Wear OS, Apple Health, Strava, adaptive planning and heart-rate sensors are outside this Android release.
 
 ## Workouts and sharing
 

@@ -1,10 +1,10 @@
 # Build and contribute
 
-To use Interval Run without a development toolchain, [join the Android beta](BETA.md). For code changes, fork the repo and create a short-lived branch. Keep examples synthetic and use local builds for development.
+To use Interval Run without a development toolchain, [check beta access for your device](BETA.md). For code changes, fork the repo and create a short-lived branch. Keep examples synthetic and use local builds for development.
 
 ## Android
 
-Open `Android/` in Android Studio or use a terminal with JDK 17, Android SDK platform 35 and the SDK path set in `ANDROID_HOME`. From the repository root run
+Open `Android/` in Android Studio or use a terminal with JDK 17, Android SDK platform 36 and the SDK path set in `ANDROID_HOME`. From the repository root run
 
 ```sh
 cd Android

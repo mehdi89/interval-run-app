@@ -521,6 +521,10 @@ struct CoachingSheet: View {
                     NavigationLink { AdviceView(coach: coach) } label: { Label("Ask ChatGPT", systemImage: "sparkles") }
                 }
                 StravaSettingsSection()
+                Section("Privacy") {
+                    Link("Privacy policy", destination: URL(string: "https://github.com/mehdi89/interval-run-app/blob/main/PRIVACY.md")!)
+                        .accessibilityIdentifier("settings.privacy")
+                }
                 #if DEBUG
                 SimulatorSettingsSection(coach: coach, sim: coach.sim)
                 #endif

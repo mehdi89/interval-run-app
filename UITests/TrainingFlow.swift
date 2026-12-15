@@ -25,6 +25,15 @@ import XCTest
         button.tap()
     }
 
+    func testPrivacyPolicyAccessibleFromSettings() {
+        let app = launch()
+        tap(app, "home.settingsButton")
+        let policy = app.descendants(matching: .any)["settings.privacy"].firstMatch
+        for _ in 0..<4 where !policy.isHittable { app.swipeUp() }
+        XCTAssertTrue(policy.isHittable)
+        XCTAssertEqual(policy.label, "Privacy policy")
+    }
+
     func testGoalOnboardingAndAcceptedWeek() {
         let app = launch("--show-goals", "--skip-countdown")
         XCTAssertTrue(app.buttons["goal.skip"].waitForExistence(timeout: 8))

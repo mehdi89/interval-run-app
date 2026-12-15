@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -219,6 +220,9 @@ internal fun SettingsScreen(
     coach: Coach, units: Units, back: () -> Unit, files: () -> Unit, goal: () -> Unit
 ) {
     val state = coach.state
+    val uriHandler = LocalUriHandler.current
+    var showPolicyAddress by rememberSaveable { mutableStateOf(false) }
+    val policy = "https://github.com/mehdi89/interval-run-app/blob/main/PRIVACY.md"
     Column {
         TopLine("Settings", back)
         Column(
@@ -240,6 +244,14 @@ internal fun SettingsScreen(
             Heading("Your data")
             LinkRow(Icons.Rounded.FolderOpen, "Backup & restore", action = files)
             Hint("Your workouts and history stay on this device unless you export a file.")
+            LinkRow(Icons.Rounded.Info, "Privacy policy", action = {
+                try {
+                    uriHandler.openUri(policy)
+                } catch (_: IllegalArgumentException) {
+                    showPolicyAddress = true
+                }
+            })
+            if (showPolicyAddress) Hint("Read the privacy policy in a browser at $policy")
         }
     }
 }
