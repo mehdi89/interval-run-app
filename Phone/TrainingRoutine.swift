@@ -23,6 +23,26 @@ struct TrainingRoutine: Codable, Equatable, Sendable {
 }
 
 extension TrainingSchedule {
+    // Later runs in a dated plan stay locked until one starting run has a check-in.
+    // Reuse the next forecast slot, including for calendars saved before this repair.
+    mutating func recoverAssessment(history: [Record], now: Date) {
+        guard let goal, goal.needsRun, let race = goal.event?.trainingDay, !paused, !reached else { return }
+        let assessments = sessions.filter {
+            !$0.pinned && $0.day >= goal.started.trainingDay && $0.plan.sourceWorkoutID == nil
+        }
+        guard !assessments.isEmpty, assessments.allSatisfy({ $0.skipped && $0.record(in: history) == nil }),
+              let index = sessions.firstIndex(where: {
+                  !$0.pinned && !$0.skipped && $0.day >= max(now.trainingDay, goal.started.trainingDay) &&
+                  $0.day < race.addingDays(-1) && $0.record(in: history) == nil
+              }) else { return }
+        let slot = sessions[index]
+        var assessment = PlannedRun.easy(on: slot.day, minutes: min(12, goal.limit, slot.minutes),
+                                         walking: true, baseline: true)
+        assessment.plan.id = slot.id
+        assessment.lastMissedOn = slot.lastMissedOn
+        sessions[index] = assessment
+    }
+
     mutating func recordMiss(_ run: PlannedRun) {
         guard !run.pinned, let index = sessions.firstIndex(where: { $0.id == run.id }) else { return }
         let day = run.day.trainingDay
@@ -120,6 +140,12 @@ extension TrainingState {
         }
         var proposed = schedule
         if let goal = proposed.goal, !run.pinned {
+            if goal.needsRun, run.skipped, run.plan.sourceWorkoutID == nil,
+               proposed.sessions.contains(where: {
+                   !$0.pinned && !$0.skipped && $0.day >= goal.started.trainingDay && $0.plan.sourceWorkoutID == nil
+               }) {
+                throw TrainingIssue("Adjust the current starting run instead, or undo the skip.")
+            }
             let cap = goal.needsRun && run.plan.sourceWorkoutID == nil ? min(12, goal.limit) : goal.limit
             guard (1...cap).contains(minutes), goal.event.map({ day < $0.trainingDay }) ?? true else {
                 throw TrainingIssue("Use 1–\(cap) minutes and choose a day before the event.")
@@ -190,6 +216,7 @@ extension TrainingState {
             revised.sessions[i].skipped = true
         }
         revised.recordMiss(run)
+        revised.recoverAssessment(history: history, now: now)
         return revised
     }
 
@@ -234,6 +261,7 @@ extension TrainingState {
                 accept(proposed, label: label)
             }
         }
+        schedule.recoverAssessment(history: history, now: now)
         return schedule != original
     }
 }

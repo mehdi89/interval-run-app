@@ -298,6 +298,12 @@ struct TrainingState: Codable, Equatable, Sendable {
             $0.record(in: history).map { $0.date >= goal.started } != false }
         var first = opening.flatMap { proposed.sessions[$0].record(in: history) }
         if goal.needsRun {
+            // After a missed start, the completed assessment may be a later slot.
+            if first == nil, let opening, proposed.sessions[opening].skipped {
+                first = proposed.sessions.first(where: {
+                    !$0.pinned && !$0.skipped && $0.day >= goal.started.trainingDay && $0.plan.sourceWorkoutID == nil
+                })?.record(in: latest)
+            }
             if first == nil, let opening, proposed.sessions[opening].skipped || proposed.sessions[opening].day < now.trainingDay,
                let alternate = recentBaseline(in: latest, now: now), alternate.id == latest.first?.id {
                 first = alternate

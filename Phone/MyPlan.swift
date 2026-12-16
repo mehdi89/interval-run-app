@@ -477,6 +477,7 @@ struct SessionDetail: View {
             return
         }
         plan.sessions[index].skipped = true
+        plan.recoverAssessment(history: coach.history, now: .now)
         state.accept(plan, label: "Skipped " + run.day.formatted(.dateTime.weekday(.wide)) + "’s session")
         if coach.saveTraining(state) { dismiss() }
     }

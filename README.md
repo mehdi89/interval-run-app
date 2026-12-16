@@ -6,11 +6,13 @@
 
 Interval Run calls out when to run hard and when to recover. Follow your pace live, compare your first and last efforts, and see how you’re improving each time you repeat a workout. Free and open source. Training and reports work offline without an account.
 
-## New on iPhone · TestFlight 1.0.0 (6)
+## New on iPhone · TestFlight 1.0.0 (7)
 
 Pick a distance, a date and the days you can run. **My plan → Full plan** shows every week through race day. Tap a session to change it. Leave the date open if you prefer to plan a week at a time.
 
 Missed a run? Tap **I missed it** or reopen the app after a missed day. Interval Run looks for space that week on your usual days and any backup days you chose. It keeps a rest day between runs and skips a session if it won’t fit. You can undo the move. Your race date stays put.
+
+If you miss your very first run and there’s no room to move it, the next run on your race calendar becomes your starting run. Reopen a plan from build 6 to pick up where you left off.
 
 ![Example week. Tuesday’s 30 minutes move to Wednesday and Thursday’s 30 minutes to Friday. Sunday stays at 40 minutes, for 100 minutes in total.](images/reschedule.png)
 
@@ -22,7 +24,7 @@ Open a finished run or **My plan → Ask ChatGPT**. Analyze splits, shorten an e
 
 ![The optional Ask ChatGPT screen and a sample change from running without stopping to finishing comfortably. The marathon distance and date stay fixed.](images/coach.png)
 
-[Try the new features](BETA.md#what-to-try-in-build-6) · [How planning and sharing work](TRAINING.md#planning-through-race-day)
+[Try the new features](BETA.md#what-to-try-in-build-7) · [How planning and sharing work](TRAINING.md#planning-through-race-day)
 
 ## Try a 13-minute pyramid
 

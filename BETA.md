@@ -2,7 +2,7 @@
 
 ## iPhone and Apple Watch
 
-**Apple approved 1.0.0 (6) for external testing.** Enrollment is by invitation. [Request an invitation by email](mailto:hasanmehdi89@gmail.com?subject=Interval%20Run%20TestFlight%20invite). Keep your email address out of public issues. If you already have Interval Run, open **TestFlight → Interval Run → Update**.
+**TestFlight enrollment is by invitation.** [Request an invitation by email](mailto:hasanmehdi89@gmail.com?subject=Interval%20Run%20TestFlight%20invite). Keep your email address out of public issues. If you already have Interval Run, open **TestFlight → Interval Run → Update**.
 
 1. On an **iPhone with iOS 26 or later**, install Apple's free [TestFlight app](https://apps.apple.com/app/testflight/id899247664).
 2. Open the invitation email on that iPhone. Tap **View in TestFlight**. Check that the app is **Interval Run**, then tap **Accept → Install**.
@@ -13,7 +13,9 @@
 
 Before removing the app or switching builds, [make a private backup](TRAINING.md). Developers can also [build from source](CONTRIBUTING.md). The APK below runs on Android only.
 
-### What to try in build 6
+### What to try in build 7
+
+If you missed the starting run in a dated plan on build 6, reopen **My plan** after updating. The next available run becomes your starting run, even when no backup day fits.
 
 1. Set a race date. In **My plan → Full plan**, open the last week and find race day.
 2. Tap the bell. Choose a reminder time and backup days, then save and allow notifications. Tap **I missed it** on a run due today. Check the updated dates, then try **Undo**.

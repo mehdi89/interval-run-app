@@ -104,6 +104,64 @@ final class RaceEngineTests: XCTestCase {
         XCTAssertNotNil(review.schedule.next(in: [result], now: start))
     }
 
+    func testMissedAssessmentKeepsOneStartableRunAndCheckIn() throws {
+        var state = try plan(assessment: true)
+        state.routine.backups = []
+        state.routine.reminders = true
+        let original = state.schedule
+        try state.markMissed(original.sessions[0], history: [], now: start)
+        XCTAssertTrue(state.schedule.sessions[0].skipped)
+        XCTAssertEqual(state.schedule.goal, original.goal)
+        XCTAssertEqual(state.schedule.sessions.map(\.id), original.sessions.map(\.id))
+        XCTAssertEqual(state.schedule.sessions.map(\.day), original.sessions.map(\.day))
+        let next = try XCTUnwrap(state.schedule.next(in: [], now: start))
+        XCTAssertEqual(next.id, original.sessions[1].id)
+        XCTAssertNil(next.plan.sourceWorkoutID)
+        XCTAssertEqual(state.schedule.pending(in: [], now: start), [next])
+        XCTAssertEqual(state.reminders(history: [], now: start).map(\.start), [state.routine.start(on: next.day)])
+        let result = completed(next)
+        state.checkins[result.id] = .hard
+        XCTAssertFalse(state.reconcile(history: [result], now: next.day.addingDays(1)))
+        XCTAssertNil(state.schedule.next(in: [result], now: next.day))
+        let review = try XCTUnwrap(state.suggestion(history: [result], now: next.day))
+        XCTAssertEqual(review.schedule.goal?.needsRun, false)
+        XCTAssertTrue(review.changed.allSatisfy { $0.minutes <= 9 })
+        XCTAssertTrue(state.undoChange(history: [], now: start))
+        XCTAssertEqual(state.schedule, original)
+    }
+
+    func testMissedAssessmentRecoversOnRolloverAndUpgrade() throws {
+        for previouslySkipped in [false, true] {
+            var state = try plan(assessment: true)
+            state.routine.backups = []
+            state.schedule.sessions[0].skipped = previouslySkipped
+            let today = start.addingDays(7)
+            XCTAssertTrue(state.reconcile(history: [], now: today))
+            let next = try XCTUnwrap(state.schedule.next(in: [], now: today))
+            XCTAssertEqual(next.day, today)
+            XCTAssertNil(next.plan.sourceWorkoutID)
+            XCTAssertFalse(state.reconcile(history: [], now: today))
+        }
+    }
+
+    func testMissedAssessmentRepeatedSkipDoesNotUnlockOtherForecasts() throws {
+        var state = try plan(assessment: true)
+        state.routine.automatic = false
+        let first = state.schedule.sessions[0]
+        try state.markMissed(first, history: [], now: start)
+        XCTAssertThrowsError(try state.editRun(state.schedule.sessions[0], day: start, minutes: 12,
+                                               history: [], now: start))
+        let second = try XCTUnwrap(state.schedule.next(in: [], now: start))
+        try state.markMissed(second, history: [], now: second.day)
+        let next = try XCTUnwrap(state.schedule.next(in: [], now: second.day))
+        XCTAssertEqual(next.id, state.schedule.sessions[2].id)
+        XCTAssertEqual(state.schedule.pending(in: [], now: second.day), [next])
+        let result = completed(next)
+        state.checkins[result.id] = .comfortable
+        let review = try XCTUnwrap(state.suggestion(history: [result], now: next.day))
+        XCTAssertEqual(review.schedule.goal?.baselineID, result.id)
+    }
+
     func testCalendarFirstHardCheckInIsConsumedOnce() throws {
         var state = try plan(assessment: true)
         let r = completed(try XCTUnwrap(state.schedule.sessions.first))
