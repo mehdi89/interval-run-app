@@ -62,15 +62,19 @@ struct RunnerLibrary: Codable, Equatable, Sendable {
         guard ["Light","Dark","System"].contains(settings.appearance),
               Set(plans.map(\.id)).count == plans.count, Set(runs.map(\.id)).count == runs.count,
               plans.allSatisfy({ $0.isValid && !presetIDs.contains($0.id) && $0.scheduledDay == nil }),
-              training.log.count <= 52 else { throw invalid }
+              training.log.count <= 52, training.routine.valid,
+              training.automaticHoldUntil?.safeTrainingDate ?? true else { throw invalid }
         for libraryFile in training.library {
             guard libraryFile.kind == .plan, libraryFile.base == nil else { throw invalid }
             try libraryFile.validate()
         }
         for state in [training.schedule, training.undo].compactMap({ $0 }) {
             guard state.goal?.valid ?? true, (1...100000).contains(state.week), state.weekStart.safeTrainingDate,
+                  state.missedDays.count <= 365, state.missedDays.allSatisfy(\.safeTrainingDate),
+                  state.projectedThrough?.safeTrainingDate ?? true,
                   Set(state.sessions.map(\.id)).count == state.sessions.count,
-                  state.sessions.allSatisfy({ $0.day.safeTrainingDate && $0.plan.isValid && $0.plan.scheduledDay == nil &&
+                  state.sessions.allSatisfy({ $0.day.safeTrainingDate && ($0.lastMissedOn?.safeTrainingDate ?? true) &&
+                    $0.plan.isValid && $0.plan.scheduledDay == nil &&
                     !presetIDs.contains($0.id) && ($0.pinned || (1...240).contains($0.minutes)) }),
                   state.sessions.map(\.day) == state.sessions.map(\.day).sorted() else { throw invalid }
         }
@@ -224,8 +228,12 @@ struct LibraryMerge {
                 merged.plans.append(plan)
             }
         }
-        if preferences { merged.settings = incoming.settings }
+        if preferences {
+            merged.settings = incoming.settings
+            merged.training.savedRoutine = incoming.training.savedRoutine
+        }
         if schedule {
+            merged.training.automaticHoldUntil = incoming.training.automaticHoldUntil
             merged.training.undo = incoming.training.undo
             merged.training.schedule = incoming.training.schedule
             merged.training.log = incoming.training.log

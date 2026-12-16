@@ -4,7 +4,7 @@ import RunCore
 extension Record {
     var eligibleForTraining: Bool {
         #if DEBUG && targetEnvironment(simulator)
-        if ProcessInfo.processInfo.arguments.contains("--training-example") { return isSimulated }
+        if ProcessInfo.processInfo.arguments.contains(where: { ["--training-example", "--race-example"].contains($0) }) { return isSimulated }
         #endif
         return !isSimulated
     }
@@ -42,6 +42,7 @@ struct RunGoal: Codable, Equatable, Sendable {
     var baselineMinutes = 15
     var baselineID: UUID?
     var needsRun = false
+    var walkBreaks: Bool?
     var started = Date()
 
     var valid: Bool {
@@ -60,20 +61,26 @@ struct RunGoal: Codable, Equatable, Sendable {
         return min(limit, cap, max(1, baselineMinutes))
     }
 
+    func reservedForRace(_ date: Date) -> Bool {
+        guard let event else { return false }
+        return (0...1).contains(date.days(to: event))
+    }
+
     func week(start: Date, longest: Int, after previous: Date? = nil) -> [PlannedRun] {
         var runs: [PlannedRun] = []
         for offset in 0..<7 {
             let day = start.trainingDay.addingDays(offset)
-            guard days.contains(day.weekdayIndex), event.map({ day < $0.trainingDay }) ?? true else { continue }
+            guard days.contains(day.weekdayIndex), event.map({ day < $0.trainingDay.addingDays(-1) }) ?? true else { continue }
             if let last = runs.last?.day ?? previous, day < last.trainingDay.addingDays(2) { continue }
             let minutes = needsRun ? min(12, limit) : min(limit, longest)
-            let walking = level == .new || needsRun
+            let walking = (walkBreaks ?? (level == .new)) || needsRun
             runs.append(PlannedRun.easy(on: day, minutes: minutes, walking: walking, baseline: needsRun))
             if needsRun || runs.count == min(3, max(1, weeklyFrequency)) { break }
         }
         // The longest effort is the only variable. Leave the shorter days stable.
         for i in runs.indices.dropLast() {
-            runs[i] = .easy(on: runs[i].day, minutes: min(initialMinutes, longest), walking: level == .new)
+            let short = event == nil || initialMinutes < 15 ? initialMinutes : (initialMinutes * 3 / 4) / 5 * 5
+            runs[i] = .easy(on: runs[i].day, minutes: min(short, longest), walking: walkBreaks ?? (level == .new))
         }
         return runs
     }
@@ -88,6 +95,8 @@ struct PlannedRun: Codable, Equatable, Sendable, Identifiable {
     var plan: Plan
     var pinned = false
     var skipped = false
+    // Remains attached to the same session across moves, edits and backup restores.
+    var lastMissedOn: Date?
     var id: UUID { plan.id }
 
     static func easy(on day: Date, minutes: Int, walking: Bool, baseline: Bool = false) -> Self {
@@ -129,6 +138,11 @@ struct TrainingSchedule: Codable, Equatable, Sendable {
     var reached = false
     var week = 1
     var weekStart = Date().trainingDay
+    // Optional for libraries written before the full-calendar release.
+    var projectedThrough: Date?
+    var recoveryRecordID: UUID?
+    var missedDates: [Date]?
+    var missedDays: [Date] { missedDates ?? [] }
 
     var current: [PlannedRun] {
         sessions.filter { $0.day >= weekStart && $0.day < weekStart.addingDays(7) }
@@ -136,11 +150,12 @@ struct TrainingSchedule: Codable, Equatable, Sendable {
 
     func next(in history: [Record], now: Date = Date()) -> PlannedRun? {
         guard !paused, !reached else { return nil }
-        return sessions.first { !$0.skipped && $0.day.trainingDay >= now.trainingDay && $0.record(in: history) == nil }
+        return pending(in: history, now: now).first
     }
 
     func canPlace(_ day: Date, excluding id: UUID? = nil) -> Bool {
-        !sessions.contains {
+        guard goal?.reservedForRace(day) != true else { return false }
+        return !sessions.contains {
             $0.id != id && !$0.skipped && $0.day.trainingDay == day.trainingDay
         }
     }
@@ -148,8 +163,23 @@ struct TrainingSchedule: Codable, Equatable, Sendable {
     mutating func replaceGoal(_ newGoal: RunGoal, history: [Record]) throws {
         guard newGoal.valid else { throw TrainingIssue("Review the goal and available days.") }
         let day = newGoal.started.trainingDay
+        if let event = newGoal.event?.trainingDay, event <= day || event > day.addingDays(1826) {
+            throw TrainingIssue("Choose a future race within five years.")
+        }
         let retained = sessions.filter { $0.pinned || $0.day < day || $0.record(in: history) != nil }
-        let previous = history.first { $0.eligibleForTraining && $0.date <= newGoal.started }?.date
+        let previous = history.filter { $0.eligibleForTraining && $0.date <= newGoal.started }.map(\.date).max()
+        if let event = newGoal.event?.trainingDay {
+            guard !retained.contains(where: { $0.pinned && !$0.skipped && newGoal.reservedForRace($0.day) }) else {
+                throw TrainingIssue("Move the trainer session on race day or the day before it first.")
+            }
+            var calendar = TrainingSchedule(goal: newGoal, sessions: retained, weekStart: day)
+            calendar.fillCalendar(from: day, previous: previous)
+            guard calendar.sessions.count > retained.count || day.days(to: event) == 1 else {
+                throw TrainingIssue("Choose more available days or a later date to leave space between runs.")
+            }
+            self = calendar
+            return
+        }
         let generated = newGoal.week(start: day, longest: newGoal.initialMinutes, after: previous)
         let available = generated.filter { run in !retained.contains { !$0.skipped && abs($0.day.timeIntervalSince(run.day)) < 36 * 3600 } }
         guard !available.isEmpty else { throw TrainingIssue("Choose more available days or a later date to leave space between runs.") }
@@ -180,6 +210,12 @@ struct TrainingState: Codable, Equatable, Sendable {
     var checkins: [UUID: RunFeeling] = [:]
     var library: [TrainingFile] = []
     var log: [String] = []
+    var savedRoutine: TrainingRoutine?
+    var automaticHoldUntil: Date?
+    var routine: TrainingRoutine {
+        get { savedRoutine ?? TrainingRoutine() }
+        set { savedRoutine = newValue }
+    }
 
     mutating func accept(_ new: TrainingSchedule, label: String) {
         undo = schedule
@@ -253,6 +289,9 @@ struct TrainingState: Codable, Equatable, Sendable {
                                   reason: "You reported pain or illness. Take a break and seek appropriate help before resuming.",
                                   schedule: proposed, changed: [], historyIDs: Set(history.map(\.id)), day: now.trainingDay)
         }
+        if goal.event != nil, proposed.projectedThrough != nil, !goal.needsRun {
+            return recoveryChange(history: history, now: now)
+        }
         guard proposed.weekStart <= now.trainingDay else { return nil }
         let current = proposed.current.filter { !$0.pinned }
         let opening = proposed.sessions.firstIndex { !$0.pinned && $0.day >= goal.started.trainingDay &&
@@ -320,6 +359,17 @@ struct TrainingState: Codable, Equatable, Sendable {
                 reason = "Keep this level until you complete a comparable week. Missed sessions won’t be stacked."
             }
         }
+        if schedule.goal?.needsRun == true, goal.event != nil {
+            proposed.sessions.removeAll { !$0.pinned && $0.day >= now.trainingDay && $0.record(in: history) == nil }
+            let prior = Set(proposed.sessions.map(\.id))
+            proposed.goal = goal
+            proposed.fillCalendar(from: start, previous: lastDay)
+            proposed.recoveryRecordID = first?.id
+            let added = proposed.sessions.filter { !prior.contains($0.id) }
+            return TrainingChange(revision: revision, title: "Update the remaining plan", reason: reason,
+                                  schedule: proposed, changed: added, previousMinutes: previous,
+                                  historyIDs: Set(history.map(\.id)), day: now.trainingDay)
+        }
         let existing = proposed.sessions.filter { !$0.skipped && $0.day >= start }
         var runs = goal.week(start: start, longest: minutes, after: lastDay).filter { run in
             !existing.contains { abs($0.day.timeIntervalSince(run.day)) < 36 * 3600 } &&
@@ -332,8 +382,8 @@ struct TrainingState: Codable, Equatable, Sendable {
                 let day = runs[i].day
                 let prior = current.first { $0.day.weekdayIndex == day.weekdayIndex }
                 let duration = day.weekdayIndex == longestDay ? minutes : min(prior?.minutes ?? runs[i].minutes, minutes)
-                runs[i] = .easy(on: day, minutes: duration, walking: goal.level == .new ||
-                    prior?.plan.steps.contains { $0.stage == .walk } == true)
+                runs[i] = .easy(on: day, minutes: duration, walking: goal.walkBreaks ?? (goal.level == .new ||
+                    prior?.plan.steps.contains { $0.stage == .walk } == true))
             }
             if title == "A little longer", !runs.contains(where: { $0.minutes > previous }) {
                 title = "Hold steady"

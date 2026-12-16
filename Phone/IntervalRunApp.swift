@@ -12,9 +12,19 @@ struct IntervalRunApp: App {
                 .onChange(of: phase, initial: true) { _, phase in
                     if phase == .active {
                         StravaSync.shared.resume(coach.history)
+                        coach.refreshTraining()
                         if !coach.training.schedule.sessions.isEmpty { coach.syncLibrary() }
                     }
                 }
+                .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+                    coach.refreshTraining()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                    coach.refreshTraining()
+                }
+                .onChange(of: coach.training.revision) { _, _ in TrainingReminders.sync(coach) }
+                .onChange(of: coach.history.map(\.id)) { _, _ in TrainingReminders.sync(coach) }
+                .onChange(of: coach.engine?.plan.id) { _, _ in TrainingReminders.sync(coach) }
         }
     }
 }

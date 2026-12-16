@@ -371,6 +371,15 @@ struct SummaryView: View {
                                     Image(systemName: "chevron.right")
                                 }.font(.headline).trainingCard()
                             }.buttonStyle(.plain).accessibilityIdentifier("summary.checkin")
+                            NavigationLink {
+                                AdviceView(coach: coach, record: record)
+                            } label: {
+                                HStack {
+                                    Label("Analyze this run with ChatGPT", systemImage: "sparkles")
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                }.font(.headline).frame(minHeight: 44).trainingCard()
+                            }.buttonStyle(.plain).accessibilityIdentifier("summary.advice")
                         }
                         if !intervals.isEmpty {
                             PaceProgression(rows: intervals, miles: miles).id("progression")

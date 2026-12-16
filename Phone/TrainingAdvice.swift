@@ -35,21 +35,8 @@ struct AdviceRequest: Sendable {
         }
         guard !records.isEmpty else { throw TrainingIssue("No recorded runs in this period. Choose a wider range.") }
         count = records.count
-        let distance = records.reduce(0.0) { $0 + $1.engine.meters }
         let measured = records.filter { $0.engine.meters > 0 }
-        let days = Calendar.current.dateComponents([.day], from: dates.lowerBound, to: dates.upperBound).day ?? 0
-        var info = ["\(days) days · \(records.count) runs · \(RunFormat.distance(distance, miles: miles)) measured"]
-        if let goal = state.schedule.goal {
-            info.append("Goal · \(goal.title(miles)) · \(goal.aim.rawValue)")
-            if let time = goal.targetSeconds { info.append("Target · " + RunFormat.clock(Double(time))) }
-        }
-        if includePace && distance > 0 {
-            let elapsed = measured.reduce(0.0) { $0 + $1.engine.elapsed }
-            info.append("Overall pace · \(RunFormat.pace(elapsed * 1000 / distance, miles: miles)) min/\(RunFormat.unit(miles))")
-        }
-        if let last = records.max(by: { $0.date < $1.date }), let effort = state.checkins[last.id], effort != .pain {
-            info.append("Last effort · " + effort.rawValue)
-        }
+        var info = Self.summary(state: state, records: records, dates: dates, includePace: includePace, miles: miles)
         let signature = [state.revision.uuidString, question.rawValue, String(dates.lowerBound.timeIntervalSince1970),
                          String(dates.upperBound.timeIntervalSince1970), String(includePace), String(miles),
                          records.map { $0.id.uuidString }.sorted().joined()].joined(separator: "|")
@@ -80,7 +67,7 @@ struct AdviceRequest: Sendable {
                 let cap = run.minutes
                 slots.append(.init(week: 1, day: run.day.weekdayIndex, workout: ref))
                 workouts.append(.init(Plan(name: "Easy effort", steps: [Step(stage: .easy, trigger: .time(cap * 60))]), id: ref))
-                info.append("Day \(run.day.weekdayIndex) · \(max(1, cap * 3 / 4))–\(cap) easy minutes" +
+                info.append("Day \(run.day.weekdayIndex) · \(run.minimumAdviceMinutes)–\(cap) easy minutes" +
                             (run.plan.steps.contains { $0.stage == .walk } ? " with walk breaks" : ""))
             }
             file = TrainingFile(kind: question == .adjust ? .revision : .plan, title: "Upcoming training", workouts: workouts, schedule: slots)
@@ -91,6 +78,37 @@ struct AdviceRequest: Sendable {
         try file.validate()
         facts = info
         example = file
+    }
+
+    static func summary(state: TrainingState, records: [Record], dates: Range<Date>,
+                        includePace: Bool, miles: Bool) -> [String] {
+        let distance = records.reduce(0.0) { $0 + $1.engine.meters }
+        let days = Calendar.current.dateComponents([.day], from: dates.lowerBound, to: dates.upperBound).day ?? 0
+        var info = ["\(days) \(days == 1 ? "day" : "days") · \(records.count) \(records.count == 1 ? "run" : "runs")" +
+                    (distance > 0 ? " · \(RunFormat.distance(distance, miles: miles)) measured" : "")]
+        if let goal = state.schedule.goal {
+            info.append("Goal · \(goal.title(miles)) · \(goal.aim.rawValue)")
+            if let time = goal.targetSeconds { info.append("Target · " + RunFormat.clock(Double(time))) }
+            if let event = goal.event { info.append("Race day · " + AdviceSession.dateKey(event)) }
+        }
+        if includePace && distance > 0 {
+            let elapsed = records.filter { $0.engine.meters > 0 }.reduce(0.0) { $0 + $1.engine.elapsed }
+            info.append("Overall pace · \(RunFormat.pace(elapsed * 1000 / distance, miles: miles)) min/\(RunFormat.unit(miles))")
+        }
+        if let last = records.max(by: { $0.date < $1.date }), let effort = state.checkins[last.id], effort != .pain {
+            info.append("Last effort · " + effort.rawValue)
+        }
+        return info
+    }
+
+    static func resize(_ original: PlannedRun, to minutes: Int) throws -> PlannedRun {
+        guard (1...240).contains(original.minutes),
+              (original.minimumAdviceMinutes...original.minutes).contains(minutes),
+              !original.skipped, !original.pinned, !original.plan.open,
+              original.plan.steps.allSatisfy({ $0.stage == .easy || $0.stage == .walk }) else {
+            throw TrainingIssue("That change exceeds the limits for this run. Nothing was saved.")
+        }
+        return original.resized(minutes: minutes)
     }
 
     var prompt: String {
@@ -121,11 +139,10 @@ struct AdviceRequest: Sendable {
             let plan = try item.makePlan()
             let original = proposal.changed[i]
             guard let step = plan.steps.first, case let .time(seconds) = step.trigger, seconds % 60 == 0,
-                  (max(1, original.minutes * 3 / 4)...original.minutes).contains(seconds / 60) else { throw invalid }
+                  (original.minimumAdviceMinutes...original.minutes).contains(seconds / 60) else { throw invalid }
             expected.workouts?[i] = TrainingFile.Workout(
                 Plan(name: "Easy effort", steps: [Step(stage: .easy, trigger: .time(seconds))]), id: "run\(i+1)")
-            let run = seconds / 60 == original.minutes ? original : PlannedRun.easy(on: original.day, minutes: seconds / 60,
-                                      walking: original.plan.steps.contains { $0.stage == .walk })
+            let run = try Self.resize(original, to: seconds / 60)
             guard let index = proposal.schedule.sessions.firstIndex(where: { $0.id == original.id }) else { throw invalid }
             proposal.schedule.sessions[index] = run
             proposal.changed[i] = run

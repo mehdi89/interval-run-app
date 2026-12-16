@@ -1455,6 +1455,22 @@ struct Record: Identifiable, Codable, Equatable, Sendable {
             saved = [plan]
         }
         #elseif os(iOS) && targetEnvironment(simulator)
+        if resetStore && arguments.contains("--race-example") {
+            let start = Date().trainingDay
+            var goal = RunGoal()
+            goal.started = start
+            goal.event = start.addingDays(56)
+            goal.level = .regular
+            goal.metres = 42195
+            goal.aim = .steady
+            goal.limit = 60
+            goal.baselineMinutes = 40
+            goal.days = Set([0, 2, 5].map { start.addingDays($0).weekdayIndex })
+            var state = TrainingState()
+            state.routine.backups = Set([1, 3].map { start.addingDays($0).weekdayIndex })
+            try? state.schedule.replaceGoal(goal, history: [])
+            _ = saveTraining(state)
+        }
         if resetStore && arguments.contains("--training-example") {
             var goal = RunGoal()
             goal.level = .regular

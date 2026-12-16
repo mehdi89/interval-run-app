@@ -36,8 +36,20 @@ Split CSV header is `start_utc,lap,stage,seconds,metres,completed`. Use the expo
 
 TCX import needs a running activity, start time and lap totals. Active and resting laps become hard and easy. Track breaks can preserve pauses. TCX cannot recover the full original training structure. Import ignores location, heart readings and calories. Use an encrypted backup to preserve richer history.
 
+## Planning through race day
+
+Add a race date to preview the schedule from your first run through race day. In **My plan → Full plan**, open any week to see training and rest days. Tap a run to edit it. The race date stays reserved. With a first run still to record, later sessions are estimates until you check in. With no race date, review one week at a time.
+
+Tap the bell to choose a run time, a reminder at the start or 15 or 30 minutes before, and backup days. Allow iPhone notifications when prompted. The phone queues up to 48 upcoming reminders and refreshes the queue as your schedule changes. Backups retain your routine. Notification permission stays local to each iPhone.
+
+Automatic adjustments start enabled. Tap **I missed it** or reopen the app after a missed day. The planner can move other upcoming runs that week to keep a rest day between sessions. It uses only your usual and backup days, leaves trainer workouts alone and skips a run if it cannot fit. Turn off automatic adjustments to handle missed days yourself.
+
+Tap the outlook to see the evidence behind it. The app compares recent attendance and the longest comfortable distance you recorded each week. A dated goal also compares the recent trend with the distance still to cover by race day. This estimate can't predict a finish time or your chances of finishing. Check in after distance-tracked runs in at least two different weeks to start a trend.
+
 ## Optional advice
 
-Choose **Adjust a run**, **Plan a week** or **Set a goal**. Choose seven days, fifteen days, a calendar month or custom dates. Measured pace is optional. The preview shows what will be copied. The clipboard copy is local to this device and expires after ten minutes. Pasting into another service shares that text under its terms.
+Choose **Analyze a run**, **Adjust a workout**, **Rework my plan** or **Revisit my goal**. Edit the question and choose what to share. You can include measured pace and choose seven days, fifteen days, a calendar month or custom dates. Check **See full question** for the exact text. Your plans work offline without a ChatGPT account.
 
-Copy the reply back as JSON in the same review. The app checks the request reference, allowed days and time limits. A single-run revision can only maintain or shorten the named easy session. Goal suggestions open setup for review. Changes to the local plan or recorded history invalidate an open review. Nothing applies automatically. No API key or ChatGPT account is needed for local planning.
+Tap **Copy & open ChatGPT**. The local clipboard copy expires after ten minutes. Paste the question into ChatGPT and send it there if you choose. Copy the whole answer, including the reference line, and paste it back into Interval Run. You can also open a plain text reply. Follow-up questions can include the previous answer. Check that answer for details you want to remove before sharing again.
+
+Run analysis leaves your schedule alone. For one workout or the remaining weeks, review proposed reductions to eligible easy runs before applying them. The app checks the reference, dates, time limits and walk breaks. Changing a goal takes a separate confirmation. If the plan, history, day or time zone changes, refresh the question before trying again.
