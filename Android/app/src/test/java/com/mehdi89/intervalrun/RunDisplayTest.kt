@@ -38,6 +38,9 @@ class RunDisplayTest {
     }
 
     @Test fun comparisonsMatchTargetDurationDistanceAndPaceWithoutReplacingMissingEndpoints() {
+        assertEquals("1:00", km.repeatTarget(hard))
+        assertEquals("1:00 at 4:30/km", km.repeatTarget(hard.copy(targetPace = 270)))
+        assertEquals("1:00 at 7:15/mi", mi.repeatTarget(hard.copy(targetPace = 270)))
         val a = splits.first()
         val b = splits.last()
         val kmStep = hard.copy(seconds = 0, meters = 1000)

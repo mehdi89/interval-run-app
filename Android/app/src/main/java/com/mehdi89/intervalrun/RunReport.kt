@@ -69,7 +69,7 @@ internal fun RunReport(coach: Coach, run: Run, units: Units, done: () -> Unit) {
             }
             if (matches.isNotEmpty()) item {
                 val pair = matches.first()
-                Text("${units.trigger(pair.step)} hard repeats · ${units.change(pair.first, pair.last)}",
+                Text("${units.repeatTarget(pair.step)} hard repeats · ${units.change(pair.first, pair.last)}",
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Hint("First ${units.pace(pair.first)} → last ${units.pace(pair.last)} min/${units.name}")
             }
@@ -124,8 +124,7 @@ internal fun RunReport(coach: Coach, run: Run, units: Units, done: () -> Unit) {
                     Heading("Matching hard efforts")
                     Hint("First and last completed repeat for each target")
                     matches.forEach { (step, first, last) ->
-                        val target = step.targetPace?.let { " at ${units.pace(it.toDouble())}/${units.name}" }.orEmpty()
-                        Text("${units.trigger(step)}$target · ${units.change(first, last)}", color = Lime, fontWeight = FontWeight.Bold)
+                        Text("${units.repeatTarget(step)} · ${units.change(first, last)}", color = Lime, fontWeight = FontWeight.Bold)
                         Hint("${units.pace(first)} → ${units.pace(last)} min/${units.name}")
                     }
                 }

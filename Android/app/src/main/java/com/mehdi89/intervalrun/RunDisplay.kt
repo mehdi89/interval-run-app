@@ -62,6 +62,9 @@ internal data class Units(val miles: Boolean) {
         else -> "Manual"
     }
 
+    fun repeatTarget(step: Step) =
+        trigger(step) + step.targetPace?.let { " at ${pace(it.toDouble())}/$name" }.orEmpty()
+
     fun pace(perKm: Double?) = perKm?.let { clock((it * paceScale).roundToInt()) } ?: "—"
 
     fun change(from: Double, to: Double): String {
