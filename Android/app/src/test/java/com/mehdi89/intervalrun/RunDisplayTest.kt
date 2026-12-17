@@ -37,6 +37,16 @@ class RunDisplayTest {
         assertNull(timer.hard.pace)
     }
 
+    @Test fun completedEffortsKeepMeasurementsOutsideLivePaceRange() {
+        val slow = listOf(Split(hard, 60.0, 15.0, true), splits[1], Split(hard, 60.0, 25.0, true))
+        val summary = overview(listOf(run.copy(splits = slow)), Period.DAYS, Instant.ofEpochMilli(2000), ZoneId.of("UTC"))
+        assertEquals(2, summary.hard.measured)
+        assertEquals(3000.0, summary.hard.pace!!, 0.001)
+        assertEquals(HardFinish(4000.0, 2400.0, hard), hardFinish(slow))
+        assertEquals(EffortComparison(hard, 4000.0, 2400.0), matchingEfforts(slow).single())
+        assertNull(previousPace(hard, slow.take(1)))
+    }
+
     @Test fun distinguishOverallChangeFromMatchedRepeats() {
         val first = Split(hard, 60.0, 200.0, true)
         val last = Split(hard.copy(seconds = 120), 120.0, 120000.0 / 270.0, true)

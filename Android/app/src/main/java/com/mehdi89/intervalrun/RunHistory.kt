@@ -99,7 +99,7 @@ private fun OverviewPanel(data: Overview, period: Period, units: Units) {
             EffortRow(Stage.HARD, data.hard, units)
             EffortRow(Stage.EASY, data.easy, units)
             if (data.hard.measured < data.hard.completed || data.easy.measured < data.easy.completed) {
-                Hint("Only completed intervals with usable pace readings count toward pace.")
+                Hint("Pace uses completed intervals with recorded time and distance.")
             }
         }
     }

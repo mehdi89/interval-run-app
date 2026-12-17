@@ -125,8 +125,8 @@ internal fun hardFinish(splits: List<Split>): HardFinish? {
     if (firstIndex == lastIndex) return null
     val first = splits[firstIndex]
     val last = splits[lastIndex]
-    val opening = first.measuredPace.plausiblePace() ?: return null
-    val closing = last.measuredPace.plausiblePace() ?: return null
+    val opening = first.measuredPace ?: return null
+    val closing = last.measuredPace ?: return null
     return HardFinish(opening, closing, first.step.takeIf { it == last.step && !it.manual })
 }
 
@@ -135,8 +135,8 @@ internal fun matchingEfforts(splits: List<Split>): List<EffortComparison> =
     splits.asReversed().filter { it.completed && it.step.stage == Stage.HARD && !it.step.manual }
         .groupBy { it.step }.mapNotNull { (step, repeats) ->
             if (repeats.size < 2) return@mapNotNull null
-            val first = repeats.last().measuredPace.plausiblePace() ?: return@mapNotNull null
-            val last = repeats.first().measuredPace.plausiblePace() ?: return@mapNotNull null
+            val first = repeats.last().measuredPace ?: return@mapNotNull null
+            val last = repeats.first().measuredPace ?: return@mapNotNull null
             EffortComparison(step, first, last)
         }
 
@@ -187,7 +187,7 @@ private fun List<Run>.efforts(stage: Stage): EffortSummary {
     for (run in this) for (split in run.splits) {
         if (!split.completed || split.step.stage != stage) continue
         completed++
-        if (split.measuredPace.plausiblePace() == null) continue
+        if (split.measuredPace == null) continue
         measured++
         seconds += split.seconds
         meters += split.meters
