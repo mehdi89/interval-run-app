@@ -26,13 +26,13 @@ If you missed the starting run in a dated plan on build 6, reopen **My plan** af
 
 ## Android
 
-**[Download Android 1.0.1 beta 2 (APK)](https://github.com/mehdi89/interval-run-app/releases/download/android-v1.0.1-beta.2/Interval-Run-1.0.1-beta.2.apk)** · Android 8.0 or later · Free without an invitation or account. GitHub updates are manual.
+**[Get the latest Android APK](https://github.com/mehdi89/interval-run-app/releases)** · Android 8.0 or later · Free without an invitation or account. GitHub updates are manual.
 
 Already using the first GitHub beta? Save a backup in **Workouts → Training files → Create backup**, then install this APK over the existing app. Tap **Update** when prompted. Keep the original installed so your history, custom workouts and preferences stay in place.
 
 ### Install the GitHub beta
 
-1. Open this page in your phone’s browser. Follow the download link above or pick **Interval-Run-1.0.1-beta.2.apk** under **Assets** on [the release page](https://github.com/mehdi89/interval-run-app/releases/tag/android-v1.0.1-beta.2). The ZIP and tar.gz archives contain source code.
+1. Open [Releases](https://github.com/mehdi89/interval-run-app/releases) in your phone’s browser. Under **Assets** on the newest Android release, tap the file ending in **.apk**. The ZIP and tar.gz archives contain source code.
 2. Open the APK in Downloads. If prompted, allow installation from the browser or file manager you used, then tap **Install**. You can switch that permission off again afterwards. If your device blocks installation, leave its protections on.
 3. Open **Interval Run**. Scroll to **Presets → The 30/30 → Start run**. Precise location enables GPS pace and distance. For a timer-only test, decline location and select **Start timer**. Notifications let you return to the active run.
 

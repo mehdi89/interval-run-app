@@ -2,7 +2,7 @@
 
 ![Interval Run on Android. A live timer shows 2:14 left in a hard effort and a current pace of 4:28 per kilometre.](images/hero.png)
 
-**[Download Android beta 2](https://github.com/mehdi89/interval-run-app/releases/download/android-v1.0.1-beta.2/Interval-Run-1.0.1-beta.2.apk)** · [Installation guide](BETA.md#android) · [Join iPhone & Watch testing](BETA.md#iphone-and-apple-watch) · [Watch a demo](https://github.com/mehdi89/interval-run-app/releases/download/android-v0.1.0-beta.1/facebook.mp4)
+**[Get the latest Android APK](https://github.com/mehdi89/interval-run-app/releases)** · [Installation guide](BETA.md#android) · [Join iPhone & Watch testing](BETA.md#iphone-and-apple-watch) · [Watch a demo](https://github.com/mehdi89/interval-run-app/releases/download/android-v0.1.0-beta.1/facebook.mp4)
 
 Interval Run tells you when to push, when to jog and how long you have left. Run with the screen locked and listen for cues, or follow your pace live. Your workouts and reports stay on your device. Free, open source and usable offline without an account.
 
@@ -26,7 +26,7 @@ These Android screens use sample runs. Tap either image for a larger view.
 
 - **Timer only** still works without GPS. You’ll see elapsed time and completed intervals even when pace is unavailable.
 
-[Android 8+ installation and updates](BETA.md#android) · [Release notes and checksums](https://github.com/mehdi89/interval-run-app/releases/tag/android-v1.0.1-beta.2) · [Send feedback](SUPPORT.md)
+[Android 8+ installation and updates](BETA.md#android) · [Release notes and checksums](https://github.com/mehdi89/interval-run-app/releases) · [Send feedback](SUPPORT.md)
 
 ## Training on iPhone and Apple Watch
 
