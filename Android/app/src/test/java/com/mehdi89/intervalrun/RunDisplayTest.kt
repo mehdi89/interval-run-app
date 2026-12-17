@@ -19,6 +19,40 @@ class RunDisplayTest {
     )
     private val run = Run("a", workout, 1_000L, splits)
 
+    @Test fun historyWeightsMeasuredEffortsAcrossRunsAndKeepsRecoverySeparate() {
+        val later = run.copy(id = "b", started = 2_000L, splits = listOf(
+            Split(hard.copy(seconds = 120), 120.0, 200.0, true),
+            Split(easy, 30.0, 0.0, true), Split(hard, 20.0, 100.0, false),
+            Split(Step(Stage.WALK, 60), 60.0, 50.0, true)
+        ))
+        val data = overview(listOf(run, later, run.copy(started = 4_000L)), Period.DAYS, Instant.ofEpochMilli(3000), ZoneId.of("UTC"))
+        assertEquals(400.0, data.hard.pace!!, 0.001)
+        assertEquals(600.0, data.easy.pace!!, 0.001)
+        assertEquals(3, data.hard.measured)
+        assertEquals(1, data.easy.measured)
+        assertEquals(2, data.easy.completed)
+        assertEquals("10:44", mi.pace(data.hard.pace))
+        val timer = overview(listOf(later.copy(splits = later.splits.drop(1))), Period.DAYS, Instant.ofEpochMilli(3000))
+        assertNull(timer.easy.pace)
+        assertNull(timer.hard.pace)
+    }
+
+    @Test fun comparisonsMatchTargetDurationDistanceAndPaceWithoutReplacingMissingEndpoints() {
+        val a = splits.first()
+        val b = splits.last()
+        val kmStep = hard.copy(seconds = 0, meters = 1000)
+        val pair = listOf(a, a.copy(step = kmStep, seconds = 300.0, meters = 1000.0), splits[1], b,
+            b.copy(step = kmStep, seconds = 310.0, meters = 1000.0))
+        val comparisons = matchingEfforts(pair)
+        assertEquals(listOf(kmStep, hard), comparisons.map { it.step })
+        assertEquals("10 sec/km slower", km.change(comparisons.first().first, comparisons.first().last))
+        assertTrue(matchingEfforts(listOf(a, b.copy(step = hard.copy(targetPace = 300)))).isEmpty())
+        assertTrue(matchingEfforts(listOf(a, b, b.copy(meters = 0.0))).isEmpty())
+        assertTrue(matchingEfforts(listOf(a, b.copy(completed = false))).isEmpty())
+        assertTrue(matchingEfforts(listOf(a, b).map { it.copy(step = Step(Stage.HARD)) }).isEmpty())
+        assertTrue(matchingEfforts(listOf(a, b).map { it.copy(step = easy) }).isEmpty())
+    }
+
     @Test fun completedPaceUsesSummedTimeOverSummedMeters() {
         val efforts = splits.filter { it.step.stage == Stage.HARD }
         assertEquals(300.0, weightedPace(efforts)!!, 0.001)

@@ -26,15 +26,23 @@ If you missed the starting run in a dated plan on build 6, reopen **My plan** af
 
 ## Android
 
-**Android phone running 8.0 or later?** [Download the signed Android beta](https://github.com/mehdi89/interval-run-app/releases/download/android-v0.1.0-beta.1/Interval-Run-0.1.0-beta.1.apk). No invite, account or payment. This beta is distributed directly on GitHub. It has no automatic updates.
+**[Download Android 1.0.1 beta 2 (APK)](https://github.com/mehdi89/interval-run-app/releases/download/android-v1.0.1-beta.2/Interval-Run-1.0.1-beta.2.apk)** · Android 8.0 or later · Free without an invitation or account. GitHub updates are manual.
+
+Already using the first GitHub beta? Save a backup in **Workouts → Training files → Create backup**, then install this APK over the existing app. Tap **Update** when prompted. Keep the original installed so your history, custom workouts and preferences stay in place.
 
 ### Install the GitHub beta
 
-1. Open this page in your phone’s browser. Follow the download link above or pick **Interval-Run-0.1.0-beta.1.apk** under **Assets** on [the release page](https://github.com/mehdi89/interval-run-app/releases/tag/android-v0.1.0-beta.1). The ZIP and tar.gz archives contain source code.
+1. Open this page in your phone’s browser. Follow the download link above or pick **Interval-Run-1.0.1-beta.2.apk** under **Assets** on [the release page](https://github.com/mehdi89/interval-run-app/releases/tag/android-v1.0.1-beta.2). The ZIP and tar.gz archives contain source code.
 2. Open the APK in Downloads. If prompted, allow installation from the browser or file manager you used, then tap **Install**. You can switch that permission off again afterwards. If your device blocks installation, leave its protections on.
 3. Open **Interval Run**. Scroll to **Presets → The 30/30 → Start run**. Precise location enables GPS pace and distance. For a timer-only test, decline location and select **Start timer**. Notifications let you return to the active run.
 
 Only install from this repository. The release includes SHA-256 checksums and a signing certificate fingerprint. A mismatch means stop. Never uninstall to get around an update failure. Removing the app can erase your local history.
+
+### New in Android beta 2
+
+Open **History** and switch between **7 days**, **4 weeks** and **12 months**. Under **Pace by effort**, hard runs and easy jogs each show how many completed intervals had usable readings. A timer-only session adds active time without inventing a pace.
+
+Complete **The Pyramid** with GPS, then open it in **History**. Compare the first and last one-minute efforts, then scroll to **Matching hard efforts** for the two-minute pair. Each comparison needs readings at both ends.
 
 ### What to test in two minutes
 

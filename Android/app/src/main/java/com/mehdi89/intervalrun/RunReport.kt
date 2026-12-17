@@ -26,6 +26,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun RunReport(coach: Coach, run: Run, units: Units, done: () -> Unit) {
     val history = coach.state.runs
+    val matches = remember(run) { matchingEfforts(run.splits) }
     val points = remember(history, run) { progress(run.workout, history.filter { it.started <= run.started }) }
     val stages = remember(run) { Stage.entries.filter { stage -> run.splits.any { it.step.stage == stage } } }
     var filter by rememberSaveable(run.id) { mutableIntStateOf(0) }
@@ -66,13 +67,11 @@ internal fun RunReport(coach: Coach, run: Run, units: Units, done: () -> Unit) {
                 }
                 if (!run.finishedAsPlanned) Hint("Partial or skipped intervals are listed below.")
             }
-            val hard = run.splits.filter { it.step.stage == Stage.HARD && it.completed }
-            val first = hard.firstOrNull()?.measuredPace
-            val last = hard.lastOrNull()?.measuredPace
-            if (first != null && last != null && hard.size > 1) item {
-                Text("Last hard effort · ${units.change(first, last)} than the first".replace("Same pace than", "Same pace as"),
-                    style = MaterialTheme.typography.titleMedium)
-                if (hard.first().step != hard.last().step || hard.first().step.manual) Hint("Effort lengths can differ.")
+            if (matches.isNotEmpty()) item {
+                val pair = matches.first()
+                Text("${units.trigger(pair.step)} hard repeats · ${units.change(pair.first, pair.last)}",
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Hint("First ${units.pace(pair.first)} → last ${units.pace(pair.last)} min/${units.name}")
             }
             item { PaceTiles(run, units, stages) }
             item {
@@ -120,15 +119,14 @@ internal fun RunReport(coach: Coach, run: Run, units: Units, done: () -> Unit) {
                 }
             }
             item { ProgressPanel(run.workout, points, units) }
-            val byLength = hard.filterNot { it.step.manual }.groupBy { it.step }
-                .filterValues { it.size > 1 && it.first().measuredPace != null && it.last().measuredPace != null }
-            if (byLength.isNotEmpty()) item {
+            if (matches.size > 1) item {
                 Panel {
                     Heading("Matching hard efforts")
-                    Hint("First to last for each target")
-                    byLength.forEach { (step, efforts) ->
-                        Text("${units.trigger(step)} · ${units.change(requireNotNull(efforts.first().measuredPace),
-                            requireNotNull(efforts.last().measuredPace))}", color = Lime, fontWeight = FontWeight.Bold)
+                    Hint("First and last completed repeat for each target")
+                    matches.forEach { (step, first, last) ->
+                        val target = step.targetPace?.let { " at ${units.pace(it.toDouble())}/${units.name}" }.orEmpty()
+                        Text("${units.trigger(step)}$target · ${units.change(first, last)}", color = Lime, fontWeight = FontWeight.Bold)
+                        Hint("${units.pace(first)} → ${units.pace(last)} min/${units.name}")
                     }
                 }
             }

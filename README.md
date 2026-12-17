@@ -1,57 +1,53 @@
 # Interval Run
 
-![Interval Run on iPhone. A 42.2 km goal with today’s easy run and eight weeks of training through race day.](images/hero.png)
+![Interval Run on Android. A live timer shows 2:14 left in a hard effort and a current pace of 4:28 per kilometre.](images/hero.png)
 
-**[iPhone & Watch beta](BETA.md#iphone-and-apple-watch)** · **[Android beta](BETA.md#android)** · [Watch the demo](https://github.com/mehdi89/interval-run-app/releases/download/android-v0.1.0-beta.1/facebook.mp4) · [Get help](SUPPORT.md)
+**[Download Android beta 2](https://github.com/mehdi89/interval-run-app/releases/download/android-v1.0.1-beta.2/Interval-Run-1.0.1-beta.2.apk)** · [Installation guide](BETA.md#android) · [Join iPhone & Watch testing](BETA.md#iphone-and-apple-watch) · [Watch a demo](https://github.com/mehdi89/interval-run-app/releases/download/android-v0.1.0-beta.1/facebook.mp4)
 
-Interval Run calls out when to run hard and when to recover. Follow your pace live, compare your first and last efforts, and see how you’re improving each time you repeat a workout. Free and open source. Training and reports work offline without an account.
+Interval Run tells you when to push, when to jog and how long you have left. Run with the screen locked and listen for cues, or follow your pace live. Your workouts and reports stay on your device. Free, open source and usable offline without an account.
 
-## New on iPhone · TestFlight 1.0.0 (7)
+## Did you finish stronger?
 
-Pick a distance, a date and the days you can run. **My plan → Full plan** shows every week through race day. Tap a session to change it. Leave the date open if you prefer to plan a week at a time.
+Try **The Pyramid**. Run hard for 1, 2, 3, 2 and 1 minute, with an easy jog half as long between efforts. In 13 minutes you’ll have two pairs of repeats to compare.
 
-Missed a run? Tap **I missed it** or reopen the app after a missed day. Interval Run looks for space that week on your usual days and any backup days you chose. It keeps a rest day between runs and skips a session if it won’t fit. You can undo the move. Your race date stays put.
+In the example below, the runner went from **5:36/km** in the first minute to **5:10/km** in the last. That’s 26 seconds per kilometre faster. The second two-minute effort was 8 seconds per kilometre slower than the first. Open the report to see both comparisons.
 
-If you miss your very first run and there’s no room to move it, the next run on your race calendar becomes your starting run. Reopen a plan from build 6 to pick up where you left off.
-
-![Example week. Tuesday’s 30 minutes move to Wednesday and Thursday’s 30 minutes to Friday. Sunday stays at 40 minutes, for 100 minutes in total.](images/reschedule.png)
-
-Tap the bell in **My plan** to set reminders and backup days. After you finish a run, check in from **History**. Tap **Race outlook** (or **Goal outlook** without a date) to see attendance and comfortable distance trends. Moving a run earns no credit until you complete it.
-
-### A second opinion, if you want one
-
-Open a finished run or **My plan → Ask ChatGPT**. Analyze splits, shorten an easy workout, adjust the remaining weeks or reconsider a goal. Review the question, paste it into ChatGPT, then bring the whole reply back. You choose which changes to accept. Changing a goal takes a separate confirmation.
-
-![The optional Ask ChatGPT screen and a sample change from running without stopping to finishing comfortably. The marathon distance and date stay fixed.](images/coach.png)
-
-[Try the new features](BETA.md#what-to-try-in-build-7) · [How planning and sharing work](TRAINING.md#planning-through-race-day)
-
-## Try a 13-minute pyramid
-
-Choose **The Pyramid**. Run hard for 1, 2, 3, 2 and 1 minute, with easy jogging between efforts. Lime marks hard runs. Blue marks recovery. At the finish, compare the opening and closing minutes. Did you have enough left for a faster finish?
-
-| During your run | After your run |
+| [Compare repeats](images/android-repeats.png) | [Review four weeks](images/android-history.png) |
 |:---:|:---:|
-| ![Android interval timer showing the current effort](images/carousel-02.png) | ![Android interval report comparing hard efforts with recovery jogs](images/carousel-04.png) |
+| ![Sample Pyramid report. Hard pace 5:32 per km, easy pace 7:20 per km. The final minute was 26 seconds per km faster than the first.](images/android-repeats.png) | ![Sample History showing 12 runs over four weeks. Hard pace 4:48 per km and easy pace 6:49 per km.](images/android-history.png) |
 
-[Workout setup](images/carousel-01.png) · [Live charts](images/carousel-03.png) · [Training history](images/carousel-05.png)
+These Android screens use sample runs. Tap either image for a larger view.
 
-Screens use sample runs. Your pace appears once enough distance has been measured.
+## New in Android 1.0.1 beta 2
 
-## Choose your platform
+- **Run report** compares completed hard repeats with the same time or distance target and the same pace target. A missing first or last reading leaves that comparison out.
 
-**[iPhone · iOS 26+](BETA.md#iphone-and-apple-watch)** includes race plans, reminders, optional ChatGPT reviews, live charts, reports, Apple Health, optional Strava export and encrypted backups.
+- **History → Pace by effort** shows separate hard and easy paces over 7 days, 4 weeks or 12 months. Each pace uses total time divided by total distance for the measured efforts. Check the counts to see what contributed.
 
-**[Apple Watch · watchOS 11+](BETA.md#iphone-and-apple-watch)** runs workouts independently, gives wrist cues and syncs with iPhone.
+- **Timer only** still works without GPS. You’ll see elapsed time and completed intervals even when pace is unavailable.
 
-**[Android phones · 8.0+](BETA.md#android)** support GPS, voice cues, custom intervals, live charts, distance goals, reports, workout trends and local JSON backup. Race planning and ChatGPT reviews are currently iPhone features.
+[Android 8+ installation and updates](BETA.md#android) · [Release notes and checksums](https://github.com/mehdi89/interval-run-app/releases/tag/android-v1.0.1-beta.2) · [Send feedback](SUPPORT.md)
+
+## Training on iPhone and Apple Watch
+
+Choose a distance, a race date and the days you can run. **My plan → Full plan** shows every week through race day. Leave the date open to plan a week at a time.
+
+Miss a day? Tap **I missed it**. The app looks for space on your usual days and any backup days you chose. It keeps a rest day between runs and skips a session if it won’t fit. You can undo a move. Your race date stays put.
+
+![Sample iPhone plan moving Tuesday to Wednesday and Thursday to Friday while keeping Sunday’s run in place.](images/reschedule.png)
+
+Use the bell in **My plan** to set reminders and backup days. After a comfortable run, check in from **History**. Open **Race outlook** to see attendance and distance trends. The Watch can guide a run on its own and sync it back to iPhone.
+
+[TestFlight invitations for iOS 26+ and watchOS 11+](BETA.md#iphone-and-apple-watch) · [Explore the race plan](TRAINING.md#planning-through-race-day)
 
 ## Workouts and sharing
 
-Start with Norwegian 4×4, Hill Repeats, The 30/30, Strong Kilometers, Fartlek or The Pyramid. Change the unit in Settings if you prefer miles. Your workout library and training history live on your device.
+Start with Norwegian 4×4, Hill Repeats, The 30/30, Strong Kilometers, Fartlek or The Pyramid. Customize your intervals and choose kilometres or miles in Settings.
 
-- **For runners** — [try a sample plan](Examples/saturday.json). Download the JSON file, open **Training files** and review it before importing. Android adds the workouts to your library. iPhone also supports the schedule.
-- **For coaches** — share a workout from its setup screen. Workout files contain the intervals and names you choose. Review them before sharing. Keep full backups private.
-- **For developers** — [build and test](CONTRIBUTING.md) the Kotlin and Jetpack Compose app in `Android/` or the SwiftUI apps in `Phone/` and `Watch/`. Read the [iPhone file formats](TRAINING.md).
+- [Try a sample plan](Examples/saturday.json). Download the JSON file, open **Training files** and review it before importing. Android adds the workouts to your library. iPhone also supports the schedule.
 
-[Privacy and data](PRIVACY.md) · [Beta guide](BETA.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Third-party notices](NOTICE.md)
+- Share a workout from its setup screen. Check the name and intervals first. Keep full backups private. Android backup files are unencrypted.
+
+- [Build and test from source](CONTRIBUTING.md). Android uses Kotlin and Jetpack Compose. iPhone and Apple Watch use SwiftUI and a shared Swift engine.
+
+[Privacy](PRIVACY.md) · [Beta guide](BETA.md) · [Get help](SUPPORT.md) · [MIT license](LICENSE) · [Third-party notices](NOTICE.md)

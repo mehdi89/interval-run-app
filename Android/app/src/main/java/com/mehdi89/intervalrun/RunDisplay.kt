@@ -111,6 +111,18 @@ internal fun previousPace(step: Step, splits: List<Split>): Double? {
     return splits.lastOrNull { it.completed && it.step == step }?.measuredPace.plausiblePace()
 }
 
+internal data class EffortComparison(val step: Step, val first: Double, val last: Double)
+
+/** Most recent matching pair first. A missing endpoint must not promote an intermediate reading. */
+internal fun matchingEfforts(splits: List<Split>): List<EffortComparison> =
+    splits.asReversed().filter { it.completed && it.step.stage == Stage.HARD && !it.step.manual }
+        .groupBy { it.step }.mapNotNull { (step, repeats) ->
+            if (repeats.size < 2) return@mapNotNull null
+            val first = repeats.last().measuredPace.plausiblePace() ?: return@mapNotNull null
+            val last = repeats.first().measuredPace.plausiblePace() ?: return@mapNotNull null
+            EffortComparison(step, first, last)
+        }
+
 internal val Run.finishedAsPlanned: Boolean get() = splits.isNotEmpty() &&
     (workout.open || splits.size == workout.steps.size) &&
     splits.withIndex().all { (i, split) -> split.completed && split.step == workout.steps[i % workout.steps.size] }
@@ -148,9 +160,27 @@ internal enum class Period(val title: String, val count: Int, val label: String)
 
 internal data class Bucket(val start: LocalDate, val meters: Double, val count: Int)
 
+internal data class EffortSummary(val pace: Double?, val measured: Int, val completed: Int)
+
+private fun List<Run>.efforts(stage: Stage): EffortSummary {
+    var completed = 0
+    var measured = 0
+    var seconds = 0.0
+    var meters = 0.0
+    for (run in this) for (split in run.splits) {
+        if (!split.completed || split.step.stage != stage) continue
+        completed++
+        if (split.measuredPace.plausiblePace() == null) continue
+        measured++
+        seconds += split.seconds
+        meters += split.meters
+    }
+    return EffortSummary(measuredPace(seconds, meters), measured, completed)
+}
+
 internal data class Overview(
     val buckets: List<Bucket>, val count: Int, val seconds: Double, val meters: Double,
-    val pace: Double?, val unmeasured: Int
+    val pace: Double?, val unmeasured: Int, val hard: EffortSummary, val easy: EffortSummary
 )
 
 internal fun overview(
@@ -170,7 +200,8 @@ internal fun overview(
     val meters = buckets.sumOf { it.meters }
     val measured = runs.filter { it.totalMeters > 0 }
     val pace = measuredPace(measured.sumOf { it.activeSeconds }, meters)
-    return Overview(buckets, runs.size, runs.sumOf { it.activeSeconds }, meters, pace, runs.size - measured.size)
+    return Overview(buckets, runs.size, runs.sumOf { it.activeSeconds }, meters, pace, runs.size - measured.size,
+        runs.efforts(Stage.HARD), runs.efforts(Stage.EASY))
 }
 
 internal data class DistanceGoal(val target: Int, val longest: Double) {

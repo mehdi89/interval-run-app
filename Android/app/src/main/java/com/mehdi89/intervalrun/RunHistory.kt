@@ -93,6 +93,32 @@ private fun OverviewPanel(data: Overview, period: Period, units: Units) {
             "Avg pace /${units.name}" to units.pace(data.pace)
         )
         if (data.unmeasured in 1 until data.count) Hint("Pace uses only runs with distance.")
+        if (data.hard.completed + data.easy.completed > 0) {
+            HorizontalDivider(color = Track)
+            Text("Pace by effort", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            EffortRow(Stage.HARD, data.hard, units)
+            EffortRow(Stage.EASY, data.easy, units)
+            if (data.hard.measured < data.hard.completed || data.easy.measured < data.easy.completed) {
+                Hint("Only completed intervals with usable pace readings count toward pace.")
+            }
+        }
+    }
+}
+
+@Composable
+private fun EffortRow(stage: Stage, data: EffortSummary, units: Units) {
+    if (data.completed == 0) return
+    val pace = data.pace?.let { "${units.pace(it)} min/${units.name}" } ?: "No pace"
+    val detail = "${data.measured} of ${data.completed} measured"
+    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        if (largeType) {
+            Text(stage.title)
+            Text(pace, color = stage.tint, fontWeight = FontWeight.Bold)
+        } else Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stage.title, Modifier.weight(1f))
+            Text(pace, color = stage.tint, fontWeight = FontWeight.Bold)
+        }
+        Hint(detail)
     }
 }
 
