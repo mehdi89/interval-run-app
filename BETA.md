@@ -40,7 +40,7 @@ Only install from this repository. The release includes SHA-256 checksums and a 
 
 ### New in Android beta 2
 
-Open **History** and switch between **7 days**, **4 weeks** and **12 months**. Under **Pace by effort**, hard runs and easy jogs each show how many completed intervals had usable readings. A timer-only session adds active time without inventing a pace.
+Open **History** and switch between **7 days**, **4 weeks** and **12 months**. Under **Pace by effort**, hard runs, easy jogs and walks each show how many completed intervals had usable readings. Try Strong Kilometers to see walking recoveries. A timer-only session adds active time without inventing a pace.
 
 Complete **The Pyramid** with GPS, then open it in **History**. Compare the first and last one-minute efforts, then scroll to **Matching hard efforts** for the two-minute pair. Each comparison needs readings at both ends.
 

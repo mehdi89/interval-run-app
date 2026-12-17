@@ -93,12 +93,11 @@ private fun OverviewPanel(data: Overview, period: Period, units: Units) {
             "Avg pace /${units.name}" to units.pace(data.pace)
         )
         if (data.unmeasured in 1 until data.count) Hint("Pace uses only runs with distance.")
-        if (data.hard.completed + data.easy.completed > 0) {
+        if (data.efforts.isNotEmpty()) {
             HorizontalDivider(color = Track)
             Text("Pace by effort", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            EffortRow(Stage.HARD, data.hard, units)
-            EffortRow(Stage.EASY, data.easy, units)
-            if (data.hard.measured < data.hard.completed || data.easy.measured < data.easy.completed) {
+            data.efforts.forEach { (stage, summary) -> EffortRow(stage, summary, units) }
+            if (data.efforts.values.any { it.measured < it.completed }) {
                 Hint("Pace uses completed intervals with recorded time and distance.")
             }
         }
@@ -107,7 +106,6 @@ private fun OverviewPanel(data: Overview, period: Period, units: Units) {
 
 @Composable
 private fun EffortRow(stage: Stage, data: EffortSummary, units: Units) {
-    if (data.completed == 0) return
     val pace = data.pace?.let { "${units.pace(it)} min/${units.name}" } ?: "No pace"
     val detail = "${data.measured} of ${data.completed} measured"
     Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {

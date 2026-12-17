@@ -26,22 +26,41 @@ class RunDisplayTest {
             Split(Step(Stage.WALK, 60), 60.0, 50.0, true)
         ))
         val data = overview(listOf(run, later, run.copy(started = 4_000L)), Period.DAYS, Instant.ofEpochMilli(3000), ZoneId.of("UTC"))
-        assertEquals(400.0, data.hard.pace!!, 0.001)
-        assertEquals(600.0, data.easy.pace!!, 0.001)
-        assertEquals(3, data.hard.measured)
-        assertEquals(1, data.easy.measured)
-        assertEquals(2, data.easy.completed)
-        assertEquals("10:44", mi.pace(data.hard.pace))
+        assertEquals(EffortSummary(400.0, 3, 3), data.efforts[Stage.HARD])
+        assertEquals(EffortSummary(600.0, 1, 2), data.efforts[Stage.EASY])
+        assertEquals(EffortSummary(1200.0, 1, 1), data.efforts[Stage.WALK])
+        assertEquals("10:44", mi.pace(data.efforts.getValue(Stage.HARD).pace))
         val timer = overview(listOf(later.copy(splits = later.splits.drop(1))), Period.DAYS, Instant.ofEpochMilli(3000))
-        assertNull(timer.easy.pace)
-        assertNull(timer.hard.pace)
+        assertEquals(EffortSummary(null, 0, 1), timer.efforts[Stage.EASY])
+        assertNull(timer.efforts[Stage.HARD])
+    }
+
+    @Test fun historyIncludesWalksWithoutCountingPartialOrUnmeasuredPace() {
+        val strong = builtIns[3]
+        val intervals = strong.steps.map { step ->
+            if (step.stage == Stage.HARD) Split(step, 300.0, 1000.0, true)
+            else Split(step, 60.0, 80.0, true)
+        }
+        fun efforts(splits: List<Split>) = overview(listOf(run.copy(workout = strong, splits = splits)),
+            Period.DAYS, Instant.ofEpochMilli(2000), ZoneId.of("UTC")).efforts
+        val complete = efforts(intervals)
+        assertEquals(listOf(Stage.HARD, Stage.WALK), complete.keys.toList())
+        assertEquals(EffortSummary(300.0, 5, 5), complete[Stage.HARD])
+        assertEquals(EffortSummary(750.0, 4, 4), complete[Stage.WALK])
+        assertEquals("20:07", mi.pace(complete.getValue(Stage.WALK).pace))
+
+        val walk = intervals[1]
+        val missing = walk.copy(meters = 0.0)
+        val partial = walk.copy(seconds = 10.0, completed = false)
+        assertEquals(mapOf(Stage.WALK to EffortSummary(750.0, 1, 2)), efforts(listOf(walk, missing, partial)))
+        assertEquals(mapOf(Stage.WALK to EffortSummary(null, 0, 1)), efforts(listOf(missing)))
+        assertTrue(efforts(listOf(partial)).isEmpty())
     }
 
     @Test fun completedEffortsKeepMeasurementsOutsideLivePaceRange() {
         val slow = listOf(Split(hard, 60.0, 15.0, true), splits[1], Split(hard, 60.0, 25.0, true))
         val summary = overview(listOf(run.copy(splits = slow)), Period.DAYS, Instant.ofEpochMilli(2000), ZoneId.of("UTC"))
-        assertEquals(2, summary.hard.measured)
-        assertEquals(3000.0, summary.hard.pace!!, 0.001)
+        assertEquals(EffortSummary(3000.0, 2, 2), summary.efforts[Stage.HARD])
         assertEquals(HardFinish(4000.0, 2400.0, hard), hardFinish(slow))
         assertEquals(EffortComparison(hard, 4000.0, 2400.0), matchingEfforts(slow).single())
         assertNull(previousPace(hard, slow.take(1)))

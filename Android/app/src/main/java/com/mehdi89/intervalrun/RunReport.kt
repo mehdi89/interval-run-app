@@ -167,7 +167,7 @@ internal fun RunReport(coach: Coach, run: Run, units: Units, done: () -> Unit) {
 
 @Composable
 private fun PaceTiles(run: Run, units: Units, stages: List<Stage>) {
-    val groups = stages.filter { it == Stage.HARD || it == Stage.EASY || it == Stage.WALK }.ifEmpty { stages }
+    val groups = stages.filter { it in effortStages }.ifEmpty { stages }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         groups.chunked(if (largeType) 1 else 2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -22,7 +22,7 @@ These Android screens use sample runs. Tap either image for a larger view.
 
 - **Run report** shows how your pace changed from the first completed hard interval to the last. When targets differ, it labels the overall change and compares matching repeats separately. A missing first or last reading leaves that comparison out.
 
-- **History → Pace by effort** shows separate hard and easy paces over 7 days, 4 weeks or 12 months. Each pace uses total time divided by total distance for the measured efforts. Check the counts to see what contributed.
+- **History → Pace by effort** shows hard runs, easy jogs and walks separately over 7 days, 4 weeks or 12 months. Each pace uses total time divided by total distance for the measured efforts. Check the counts to see what contributed.
 
 - **Timer only** still works without GPS. You’ll see elapsed time and completed intervals even when pace is unavailable.
 

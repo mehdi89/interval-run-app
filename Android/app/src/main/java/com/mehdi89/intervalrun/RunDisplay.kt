@@ -179,6 +179,8 @@ internal data class Bucket(val start: LocalDate, val meters: Double, val count: 
 
 internal data class EffortSummary(val pace: Double?, val measured: Int, val completed: Int)
 
+internal val effortStages = listOf(Stage.HARD, Stage.EASY, Stage.WALK)
+
 private fun List<Run>.efforts(stage: Stage): EffortSummary {
     var completed = 0
     var measured = 0
@@ -197,7 +199,7 @@ private fun List<Run>.efforts(stage: Stage): EffortSummary {
 
 internal data class Overview(
     val buckets: List<Bucket>, val count: Int, val seconds: Double, val meters: Double,
-    val pace: Double?, val unmeasured: Int, val hard: EffortSummary, val easy: EffortSummary
+    val pace: Double?, val unmeasured: Int, val efforts: Map<Stage, EffortSummary>
 )
 
 internal fun overview(
@@ -218,7 +220,7 @@ internal fun overview(
     val measured = runs.filter { it.totalMeters > 0 }
     val pace = measuredPace(measured.sumOf { it.activeSeconds }, meters)
     return Overview(buckets, runs.size, runs.sumOf { it.activeSeconds }, meters, pace, runs.size - measured.size,
-        runs.efforts(Stage.HARD), runs.efforts(Stage.EASY))
+        effortStages.associateWith { runs.efforts(it) }.filterValues { it.completed > 0 })
 }
 
 internal data class DistanceGoal(val target: Int, val longest: Double) {
