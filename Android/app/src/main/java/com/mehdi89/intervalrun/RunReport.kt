@@ -27,6 +27,7 @@ import kotlin.math.roundToInt
 internal fun RunReport(coach: Coach, run: Run, units: Units, done: () -> Unit) {
     val history = coach.state.runs
     val matches = remember(run) { matchingEfforts(run.splits) }
+    val mixed = remember(run) { mixedHardEndpoints(run.splits) }
     val points = remember(history, run) { progress(run.workout, history.filter { it.started <= run.started }) }
     val stages = remember(run) { Stage.entries.filter { stage -> run.splits.any { it.step.stage == stage } } }
     var filter by rememberSaveable(run.id) { mutableIntStateOf(0) }
@@ -67,7 +68,11 @@ internal fun RunReport(coach: Coach, run: Run, units: Units, done: () -> Unit) {
                 }
                 if (!run.finishedAsPlanned) Hint("Partial or skipped intervals are listed below.")
             }
-            if (matches.isNotEmpty()) item {
+            if (mixed != null) item {
+                Text("First to last hard effort · ${units.change(mixed.first, mixed.second)}",
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Hint("${units.pace(mixed.first)} → ${units.pace(mixed.second)} min/${units.name} · Effort lengths or targets may differ.")
+            } else if (matches.isNotEmpty()) item {
                 val pair = matches.first()
                 Text("${units.repeatTarget(pair.step)} hard repeats · ${units.change(pair.first, pair.last)}",
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -119,7 +124,7 @@ internal fun RunReport(coach: Coach, run: Run, units: Units, done: () -> Unit) {
                 }
             }
             item { ProgressPanel(run.workout, points, units) }
-            if (matches.size > 1) item {
+            if (matches.size > 1 || mixed != null && matches.isNotEmpty()) item {
                 Panel {
                     Heading("Matching hard efforts")
                     Hint("First and last completed repeat for each target")

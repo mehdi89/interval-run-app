@@ -37,6 +37,22 @@ class RunDisplayTest {
         assertNull(timer.hard.pace)
     }
 
+    @Test fun distinguishOverallChangeFromMatchedRepeats() {
+        val first = Split(hard, 60.0, 200.0, true)
+        val last = Split(hard.copy(seconds = 120), 120.0, 120000.0 / 270.0, true)
+        val mixed = listOf(first, splits[1], last)
+        val (opening, closing) = requireNotNull(mixedHardEndpoints(mixed))
+        assertEquals("30 sec/km faster", km.change(opening, closing))
+        assertTrue(matchingEfforts(mixed).isEmpty())
+        val both = listOf(first, splits.last(), last)
+        assertEquals(1, matchingEfforts(both).size)
+        assertEquals(mixedHardEndpoints(mixed), mixedHardEndpoints(both))
+        assertNull(mixedHardEndpoints(splits))
+        assertNull(mixedHardEndpoints(listOf(first, last.copy(meters = 0.0))))
+        assertNull(mixedHardEndpoints(listOf(first, last.copy(completed = false))))
+        assertNotNull(mixedHardEndpoints(mixed.map { it.copy(step = Step(Stage.HARD)) }))
+    }
+
     @Test fun comparisonsMatchTargetDurationDistanceAndPaceWithoutReplacingMissingEndpoints() {
         assertEquals("1:00", km.repeatTarget(hard))
         assertEquals("1:00 at 4:30/km", km.repeatTarget(hard.copy(targetPace = 270)))
