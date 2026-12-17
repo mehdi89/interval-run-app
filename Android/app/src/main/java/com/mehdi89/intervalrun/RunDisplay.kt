@@ -116,18 +116,18 @@ internal fun previousPace(step: Step, splits: List<Split>): Double? {
 
 internal data class EffortComparison(val step: Step, val first: Double, val last: Double)
 
-/** Show the overall change separately when it spans unlike or manual efforts.
- * For equal targets the matching pair already describes these same endpoints. */
-internal fun mixedHardEndpoints(splits: List<Split>): Pair<Double, Double>? {
+internal data class HardFinish(val first: Double, val last: Double, val commonTarget: Step?)
+
+/** The headline always uses the endpoints, even if another target has better coverage. */
+internal fun hardFinish(splits: List<Split>): HardFinish? {
     val firstIndex = splits.indexOfFirst { it.completed && it.step.stage == Stage.HARD }
     val lastIndex = splits.indexOfLast { it.completed && it.step.stage == Stage.HARD }
     if (firstIndex == lastIndex) return null
     val first = splits[firstIndex]
     val last = splits[lastIndex]
-    if (first.step == last.step && !first.step.manual) return null
     val opening = first.measuredPace.plausiblePace() ?: return null
     val closing = last.measuredPace.plausiblePace() ?: return null
-    return opening to closing
+    return HardFinish(opening, closing, first.step.takeIf { it == last.step && !it.manual })
 }
 
 /** Most recent matching pair first. A missing endpoint must not promote an intermediate reading. */

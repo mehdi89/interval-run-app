@@ -27,7 +27,7 @@ import kotlin.math.roundToInt
 internal fun RunReport(coach: Coach, run: Run, units: Units, done: () -> Unit) {
     val history = coach.state.runs
     val matches = remember(run) { matchingEfforts(run.splits) }
-    val mixed = remember(run) { mixedHardEndpoints(run.splits) }
+    val finish = remember(run) { hardFinish(run.splits) }
     val points = remember(history, run) { progress(run.workout, history.filter { it.started <= run.started }) }
     val stages = remember(run) { Stage.entries.filter { stage -> run.splits.any { it.step.stage == stage } } }
     var filter by rememberSaveable(run.id) { mutableIntStateOf(0) }
@@ -68,15 +68,13 @@ internal fun RunReport(coach: Coach, run: Run, units: Units, done: () -> Unit) {
                 }
                 if (!run.finishedAsPlanned) Hint("Partial or skipped intervals are listed below.")
             }
-            if (mixed != null) item {
-                Text("First to last hard effort · ${units.change(mixed.first, mixed.second)}",
+            if (finish != null) item {
+                val title = finish.commonTarget?.let { "${units.repeatTarget(it)} hard repeats" } ?: "Hard efforts"
+                Text("$title · ${units.change(finish.first, finish.last)}",
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Hint("${units.pace(mixed.first)} → ${units.pace(mixed.second)} min/${units.name} · Effort lengths or targets may differ.")
-            } else if (matches.isNotEmpty()) item {
-                val pair = matches.first()
-                Text("${units.repeatTarget(pair.step)} hard repeats · ${units.change(pair.first, pair.last)}",
-                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Hint("First ${units.pace(pair.first)} → last ${units.pace(pair.last)} min/${units.name}")
+                Hint("First ${units.pace(finish.first)} → last ${units.pace(finish.last)} min/${units.name}")
+                if (finish.commonTarget == null) Hint("Effort lengths or targets may differ.")
+                if (!run.finishedAsPlanned) Hint("Only completed hard efforts are compared.")
             }
             item { PaceTiles(run, units, stages) }
             item {
@@ -124,7 +122,7 @@ internal fun RunReport(coach: Coach, run: Run, units: Units, done: () -> Unit) {
                 }
             }
             item { ProgressPanel(run.workout, points, units) }
-            if (matches.size > 1 || mixed != null && matches.isNotEmpty()) item {
+            if (matches.isNotEmpty()) item {
                 Panel {
                     Heading("Matching hard efforts")
                     Hint("First and last completed repeat for each target")

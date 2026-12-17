@@ -41,16 +41,27 @@ class RunDisplayTest {
         val first = Split(hard, 60.0, 200.0, true)
         val last = Split(hard.copy(seconds = 120), 120.0, 120000.0 / 270.0, true)
         val mixed = listOf(first, splits[1], last)
-        val (opening, closing) = requireNotNull(mixedHardEndpoints(mixed))
+        val (opening, closing) = requireNotNull(hardFinish(mixed))
         assertEquals("30 sec/km faster", km.change(opening, closing))
         assertTrue(matchingEfforts(mixed).isEmpty())
         val both = listOf(first, splits.last(), last)
         assertEquals(1, matchingEfforts(both).size)
-        assertEquals(mixedHardEndpoints(mixed), mixedHardEndpoints(both))
-        assertNull(mixedHardEndpoints(splits))
-        assertNull(mixedHardEndpoints(listOf(first, last.copy(meters = 0.0))))
-        assertNull(mixedHardEndpoints(listOf(first, last.copy(completed = false))))
-        assertNotNull(mixedHardEndpoints(mixed.map { it.copy(step = Step(Stage.HARD)) }))
+        assertEquals(hardFinish(mixed), hardFinish(both))
+        assertNull(requireNotNull(hardFinish(mixed)).commonTarget)
+        assertEquals(hard, requireNotNull(hardFinish(splits)).commonTarget)
+        assertNull(hardFinish(listOf(first, last.copy(meters = 0.0))))
+        assertNull(hardFinish(listOf(first, last.copy(completed = false))))
+        assertNotNull(hardFinish(mixed.map { it.copy(step = Step(Stage.HARD)) }))
+    }
+
+    @Test fun missingFirstOrLastPyramidSplitNeverPromotesTheMiddlePair() {
+        val pyramid = builtIns[5].steps.map { Split(it, it.seconds.toDouble(), it.seconds * 3.0, true) }
+        for (missing in listOf(0, pyramid.lastIndex)) {
+            val withGap = pyramid.mapIndexed { i, s -> if (i == missing) s.copy(meters = 0.0) else s }
+            assertNull(hardFinish(withGap))
+            assertEquals(120, matchingEfforts(withGap).single().step.seconds)
+        }
+        assertNull(hardFinish(emptyList()))
     }
 
     @Test fun comparisonsMatchTargetDurationDistanceAndPaceWithoutReplacingMissingEndpoints() {
